@@ -92,6 +92,8 @@ PKGS=(
   which
   e2fsprogs
   dosfstools
+  btrfs-progs
+  cryptsetup
   grub
   efibootmgr
   openssh
