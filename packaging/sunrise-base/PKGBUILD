@@ -1,7 +1,7 @@
 # Maintainer: Sunrise Linux
 pkgname=sunrise-base
 pkgver=0.1.0
-pkgrel=2
+pkgrel=3
 pkgdesc='Sunrise Linux base branding, ASCII/SVG/PNG/ICO logos, and archinstall-style installer'
 arch=('x86_64' 'aarch64')
 url='https://sunset-launcher.github.io/rustman/'

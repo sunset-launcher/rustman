@@ -119,7 +119,11 @@ impl MountGuard {
         }
         for sub in ["run", "sys", "proc", "dev", "boot/efi"] {
             let p = self.target.join(sub);
-            let _ = Command::new("umount").args(["-R", &p.to_string_lossy()]).status();
+            if p.exists() {
+                let _ = Command::new("umount")
+                    .args(["-R", &p.to_string_lossy()])
+                    .status();
+            }
         }
         let _ = Command::new("umount")
             .args(["-R", &self.target.to_string_lossy()])
@@ -624,6 +628,28 @@ fn perform_install(cfg: &InstallConfig) -> Result<(), String> {
         )?;
     }
 
+    // Mount virtual filesystems BEFORE rustman -S (just like pacstrap) so alpm hooks
+    // such as mkinitcpio (/dev/stdin) and etmpfiles (/proc) work inside chroot.
+    for d in ["dev", "proc", "sys", "run"] {
+        fs::create_dir_all(target.join(d)).map_err(|e| format!("mkdir {d}: {e}"))?;
+    }
+    run_checked(
+        Command::new("mount").args(["--rbind", "/dev", &target.join("dev").to_string_lossy()]),
+        "bind /dev",
+    )?;
+    run_checked(
+        Command::new("mount").args(["-t", "proc", "proc", &target.join("proc").to_string_lossy()]),
+        "mount /proc",
+    )?;
+    run_checked(
+        Command::new("mount").args(["-t", "sysfs", "sysfs", &target.join("sys").to_string_lossy()]),
+        "mount /sys",
+    )?;
+    run_checked(
+        Command::new("mount").args(["-t", "tmpfs", "tmpfs", &target.join("run").to_string_lossy()]),
+        "mount /run",
+    )?;
+
     bootstrap_packages(cfg, &target)?;
     configure_target(cfg, &target, disk, &part1, &part2)?;
 
@@ -828,27 +854,6 @@ fn configure_target(
     fs::create_dir_all(target.join("etc/default")).map_err(|e| format!("mkdir etc/default: {e}"))?;
     fs::write(&default_grub, grub_lines.join("\n") + "\n")
         .map_err(|e| format!("write /etc/default/grub: {e}"))?;
-
-    // Mount virtual filesystems for chroot (cleaned up by MountGuard)
-    for d in ["dev", "proc", "sys", "run"] {
-        fs::create_dir_all(target.join(d)).map_err(|e| format!("mkdir {d}: {e}"))?;
-    }
-    run_checked(
-        Command::new("mount").args(["--rbind", "/dev", &target.join("dev").to_string_lossy()]),
-        "bind /dev",
-    )?;
-    run_checked(
-        Command::new("mount").args(["-t", "proc", "proc", &target.join("proc").to_string_lossy()]),
-        "mount /proc",
-    )?;
-    run_checked(
-        Command::new("mount").args(["-t", "sysfs", "sysfs", &target.join("sys").to_string_lossy()]),
-        "mount /sys",
-    )?;
-    run_checked(
-        Command::new("mount").args(["-t", "tmpfs", "tmpfs", &target.join("run").to_string_lossy()]),
-        "mount /run",
-    )?;
 
     let grub_install_cmd = if cfg.uefi {
         "grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=Sunrise --recheck".to_string()
