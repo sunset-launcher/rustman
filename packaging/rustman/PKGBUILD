@@ -1,0 +1,23 @@
+# Maintainer: Sunrise Linux
+pkgname=rustman
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Arch Linux (pacman/libalpm) compatible package manager written in Rust for Sunrise'
+arch=('x86_64' 'aarch64')
+url='https://github.com/sunset-launcher/rustman'
+license=('MIT')
+provides=('pacman')
+conflicts=('pacman')
+replaces=('pacman')
+backup=(
+  'etc/rustman/rustman.conf'
+  'etc/rustman/mirrorlist'
+)
+
+build() {
+  cargo build --release --workspace
+}
+
+package() {
+  make DESTDIR="$pkgdir" PREFIX=/usr BINDIR=/usr/bin CONFDIR=/etc/rustman install
+}
