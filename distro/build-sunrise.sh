@@ -82,6 +82,7 @@ PKGS=(
   linux-lts
   mkinitcpio-busybox
   busybox
+  sudo
   dhcpcd
   iproute2
   iputils
@@ -91,6 +92,8 @@ PKGS=(
   which
   e2fsprogs
   dosfstools
+  grub
+  efibootmgr
   openssh
   rustman
   sinit
@@ -115,7 +118,7 @@ export PATH=/usr/bin:/usr/sbin:/bin:/sbin
 
 # Ensure sinit is PID 1 init and Sunrise branding is applied (even when bootstrapped unprivileged)
 ln -sf sinit /usr/bin/init
-for f in os-release lsb-release issue hostname hosts; do
+for f in os-release lsb-release issue hostname hosts motd; do
   if [ -f "/usr/share/sunrise-base/\$f" ]; then
     install -m 644 "/usr/share/sunrise-base/\$f" "/etc/\$f"
   fi

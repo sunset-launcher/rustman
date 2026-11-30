@@ -31,6 +31,7 @@ install: release
 		target/release/repo-remove \
 		target/release/rustman-repo-add \
 		target/release/rustman-mkpkg \
+		target/release/sunrise-install \
 		"$(DESTDIR)$(BINDIR)/"
 	install -m 644 etc/rustman/rustman.conf etc/rustman/mirrorlist etc/rustman/mirrorlist-arch "$(DESTDIR)$(CONFDIR)/"
 

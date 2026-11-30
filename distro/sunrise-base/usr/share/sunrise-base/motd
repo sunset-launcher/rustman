@@ -1,0 +1,8 @@
+
+  [38;5;220m      \   |   /        [0m  [1;38;5;220mSunrise Linux 0.1.0 (Dawn)[0m
+  [38;5;220m    '. \  |  / .'      [0m  Init   : [1;38;5;214msinit[0m (runit + OpenRC style)
+  [38;5;214m  --  .dMMMMMb.  --    [0m  Pkg    : [1;38;5;208mrustman[0m (alpm-rs)
+  [38;5;208m     dMMMMMMMMMb       [0m  Docs   : sunrise-info | sunrise-install
+  [38;5;202m ====dMMMMMMMMMMMb==== [0m  Repos  : sunrise + artix + arch [extra]
+  [38;5;214m ~~~~~~~~~~~~~~~~~~~~~ [0m
+

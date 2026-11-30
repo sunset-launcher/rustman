@@ -105,14 +105,16 @@ for b in rustman pacman pacman-conf vercmp repo-add repo-remove rustman-repo-add
 done
 install -m 644 "$ROOT_DIR/etc/rustman/rustman.conf" "$ROOT_DIR/etc/rustman/mirrorlist" "$ROOT_DIR/etc/rustman/mirrorlist-arch" "$STAGE_RUSTMAN/etc/rustman/"
 
-# 3. Stage sunrise-base branding & helpers
+# 3. Stage sunrise-base branding, logos, & installer
 BASE_VER="0.1.0"
-BASE_REL="1"
+BASE_REL="2"
 BASE_PKG="$REPO_DIR/sunrise-base-${BASE_VER}-${BASE_REL}-${ARCH}.pkg.tar.zst"
 
 cp -a "$ROOT_DIR/distro/sunrise-base/." "$STAGE_BASE/"
-chmod 755 "$STAGE_BASE/usr/bin/sunrise-info" "$STAGE_BASE/usr/bin/sunrise-install" "$STAGE_BASE/etc/sinit/sv/getty-ttyS0/run"
-install -d "$STAGE_BASE/etc/sinit/service"
+install -d "$STAGE_BASE/usr/bin" "$STAGE_BASE/etc/sinit/service"
+install -m 755 "$ROOT_DIR/target/release/sunrise-install" "$STAGE_BASE/usr/bin/sunrise-install"
+fix_elf_portable "$STAGE_BASE/usr/bin/sunrise-install"
+chmod 755 "$STAGE_BASE/usr/bin/sunrise-info" "$STAGE_BASE/etc/sinit/sv/getty-ttyS0/run"
 ln -sfn ../sv/getty-ttyS0 "$STAGE_BASE/etc/sinit/service/getty-ttyS0"
 
 # 4. Build .pkg.tar.zst packages and update sunrise repo DB (--copy-db for GitHub Pages)
@@ -172,7 +174,7 @@ fi
   --name sunrise-base \
   --base sunrise-base \
   --version "${BASE_VER}-${BASE_REL}" \
-  --desc "Sunrise Linux base branding, system identity, and live/install helpers" \
+  --desc "Sunrise Linux base branding, ASCII/SVG/PNG/ICO logos, and archinstall-style installer" \
   --url "https://sunset-launcher.github.io/rustman/" \
   --arch "$ARCH" \
   --license MIT \
@@ -185,11 +187,19 @@ fi
 "$REPO_ADD_BIN" --copy-db "$REPO_DIR/sunrise.db.tar.zst" "$SINIT_PKG" "$RUSTMAN_PKG" "$BASE_PKG"
 
 touch "$ROOT_DIR/repo/.nojekyll"
+cp -f "$ROOT_DIR/distro/sunrise-base/usr/share/pixmaps/sunrise-logo.svg" "$ROOT_DIR/repo/sunrise-logo.svg"
+cp -f "$ROOT_DIR/distro/sunrise-base/usr/share/sunrise-base/sunrise-logo.png" "$ROOT_DIR/repo/sunrise-logo.png"
+cp -f "$ROOT_DIR/distro/sunrise-base/usr/share/sunrise-base/sunrise-logo.ico" "$ROOT_DIR/repo/favicon.ico"
 cat > "$ROOT_DIR/repo/index.html" <<EOF
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Sunrise Linux Repository</title></head>
+<head>
+  <meta charset="utf-8">
+  <title>Sunrise Linux Repository</title>
+  <link rel="icon" href="favicon.ico">
+</head>
 <body>
+<img src="sunrise-logo.svg" alt="Sunrise Linux Logo" width="96" height="96">
 <h1>Sunrise Linux Package Repository</h1>
 <p>Add to <code>/etc/rustman/rustman.conf</code>:</p>
 <pre>[sunrise]

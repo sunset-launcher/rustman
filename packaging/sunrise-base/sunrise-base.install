@@ -1,5 +1,5 @@
 apply_branding() {
-  for f in os-release lsb-release issue hostname hosts; do
+  for f in os-release lsb-release issue hostname hosts motd; do
     if [ -f "/usr/share/sunrise-base/$f" ]; then
       install -m 644 "/usr/share/sunrise-base/$f" "/etc/$f"
     fi
@@ -11,7 +11,7 @@ apply_branding() {
 
 post_install() {
   apply_branding
-  echo ":: Sunrise Linux 0.1.0 branding and defaults applied."
+  echo ":: Sunrise Linux 0.1.0 branding, logos, and defaults applied."
 }
 
 post_upgrade() {
