@@ -1,7 +1,7 @@
 # Maintainer: Sunrise Linux
 pkgname=sinit
 pkgver=0.1.0
-pkgrel=5
+pkgrel=6
 pkgdesc='sunrise init: runit-style PID 1 + supervisor and OpenRC-style dependency manager'
 arch=('x86_64' 'aarch64')
 url='https://sunrise.local/sinit'

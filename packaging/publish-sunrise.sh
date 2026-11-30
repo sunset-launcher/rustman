@@ -26,7 +26,7 @@ rm -f "$REPO_DIR"/*.pkg.tar.zst "$REPO_DIR"/sunrise.db* "$REPO_DIR"/sunrise.file
 
 # 1. Stage sinit from sinit-sunrise-init-system
 SINIT_VER="$(awk -F'"' '/^version =/{print $2; exit}' "$SINIT_SRC/Cargo.toml")"
-SINIT_REL="5"
+SINIT_REL="6"
 SINIT_PKG="$REPO_DIR/sinit-${SINIT_VER}-${SINIT_REL}-${ARCH}.pkg.tar.zst"
 
 if [[ ! -x "$SINIT_SRC/target/release/sinit" ]]; then
@@ -64,6 +64,35 @@ HOOK
 
 install -m 755 "$SINIT_SRC/sh/runscript.sh" "$STAGE_SINIT/usr/lib/sinit/runscript.sh"
 cp -a "$SINIT_SRC/etc/sinit/." "$STAGE_SINIT/etc/sinit/"
+
+# Ensure /dev/fd and stdio symlinks exist in stage 1 (needed for process substitution & alpm hooks)
+cat > "$STAGE_SINIT/etc/sinit/1" <<'EOF'
+#!/bin/sh
+# Stage 1: one-time system initialisation (run by sinit, PID 1).
+# Exit 100 to skip stage 2 and go straight to shutdown.
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+: "${SINIT_CONFDIR:=/etc/sinit}"
+: "${SINIT_RUNDIR:=/run/sinit}"
+
+mountpoint -q /proc || mount -t proc     -o nosuid,noexec,nodev       proc     /proc
+mountpoint -q /sys  || mount -t sysfs    -o nosuid,noexec,nodev       sysfs    /sys
+mountpoint -q /run  || mount -t tmpfs    -o mode=0755,nosuid,nodev    tmpfs    /run
+mountpoint -q /dev  || mount -t devtmpfs -o mode=0755,nosuid          devtmpfs /dev
+mkdir -p /dev/pts /dev/shm "$SINIT_RUNDIR"
+mountpoint -q /dev/pts || mount -t devpts -o mode=0620,gid=5,nosuid,noexec devpts /dev/pts
+mountpoint -q /dev/shm || mount -t tmpfs  -o mode=1777,nosuid,nodev        tmpfs  /dev/shm
+[ -e /dev/fd ]     || ln -sfn /proc/self/fd   /dev/fd
+[ -e /dev/stdin ]  || ln -sfn /proc/self/fd/0 /dev/stdin
+[ -e /dev/stdout ] || ln -sfn /proc/self/fd/1 /dev/stdout
+[ -e /dev/stderr ] || ln -sfn /proc/self/fd/2 /dev/stderr
+if [ -d /sys/fs/cgroup ]; then
+	mountpoint -q /sys/fs/cgroup || mount -t cgroup2 -o nosuid,noexec,nodev cgroup2 /sys/fs/cgroup 2>/dev/null || true
+fi
+
+exec sunrc switch sysinit
+EOF
+chmod 755 "$STAGE_SINIT/etc/sinit/1"
 
 # Handle overlayfs/tmpfs live root gracefully in localmount
 cat > "$STAGE_SINIT/etc/sinit/init.d/localmount" <<'EOF'
@@ -107,7 +136,7 @@ install -m 644 "$ROOT_DIR/etc/rustman/rustman.conf" "$ROOT_DIR/etc/rustman/mirro
 
 # 3. Stage sunrise-base branding, logos, & installer
 BASE_VER="0.1.0"
-BASE_REL="3"
+BASE_REL="4"
 BASE_PKG="$REPO_DIR/sunrise-base-${BASE_VER}-${BASE_REL}-${ARCH}.pkg.tar.zst"
 
 cp -a "$ROOT_DIR/distro/sunrise-base/." "$STAGE_BASE/"

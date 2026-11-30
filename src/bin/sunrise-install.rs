@@ -637,6 +637,17 @@ fn perform_install(cfg: &InstallConfig) -> Result<(), String> {
         Command::new("mount").args(["--rbind", "/dev", &target.join("dev").to_string_lossy()]),
         "bind /dev",
     )?;
+    for (link, dest) in [
+        ("dev/fd", "/proc/self/fd"),
+        ("dev/stdin", "/proc/self/fd/0"),
+        ("dev/stdout", "/proc/self/fd/1"),
+        ("dev/stderr", "/proc/self/fd/2"),
+    ] {
+        let p = target.join(link);
+        if fs::symlink_metadata(&p).is_err() {
+            let _ = std::os::unix::fs::symlink(dest, &p);
+        }
+    }
     run_checked(
         Command::new("mount").args(["-t", "proc", "proc", &target.join("proc").to_string_lossy()]),
         "mount /proc",
