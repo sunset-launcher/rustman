@@ -1,0 +1,17 @@
+[package]
+name = "alpm-rs"
+version = "0.1.0"
+edition = "2021"
+description = "Pure Rust rewrite of Arch Linux libalpm"
+license = "MIT"
+rust-version = "1.76"
+
+[dependencies]
+tar = "0.4"
+flate2 = "1"
+zstd = "0.13"
+lzma-rs = "0.3"
+sha2 = "0.10"
+md-5 = "0.10"
+ureq = { version = "2", default-features = false, features = ["tls", "gzip"] }
+libc = "0.2"

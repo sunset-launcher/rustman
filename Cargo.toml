@@ -1,0 +1,30 @@
+[workspace]
+members = [
+    ".",
+    "crates/alpm-rs",
+    "crates/pacman-cli",
+]
+resolver = "2"
+
+[package]
+name = "rustman"
+version = "0.1.0"
+edition = "2021"
+description = "Full Rust rewrite of Arch Linux pacman and libalpm"
+license = "MIT"
+rust-version = "1.76"
+
+[dependencies]
+alpm-rs = { path = "crates/alpm-rs" }
+pacman-cli = { path = "crates/pacman-cli" }
+
+[dev-dependencies]
+tar = "0.4"
+zstd = "0.13"
+flate2 = "1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

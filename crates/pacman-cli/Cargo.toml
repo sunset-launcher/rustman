@@ -1,0 +1,14 @@
+[package]
+name = "pacman-cli"
+version = "0.1.0"
+edition = "2021"
+description = "Pure Rust rewrite of pacman, pacman-conf, vercmp, and repo-add/repo-remove"
+license = "MIT"
+rust-version = "1.76"
+
+[dependencies]
+alpm-rs = { path = "../alpm-rs" }
+tar = "0.4"
+flate2 = "1"
+zstd = "0.13"
+libc = "0.2"

@@ -1,0 +1,60 @@
+name: Deploy Sunrise Repository to GitHub Pages
+
+on:
+  push:
+    branches: ["main", "master"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout rustman
+        uses: actions/checkout@v4
+
+      - name: Checkout sinit source (optional, when vars.SINIT_REPO is set)
+        if: ${{ vars.SINIT_REPO != '' }}
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.SINIT_REPO }}
+          path: sinit-src
+
+      - name: Setup Rust toolchain
+        if: ${{ vars.SINIT_REPO != '' }}
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build sinit package and update sunrise repo
+        if: ${{ vars.SINIT_REPO != '' }}
+        run: |
+          cargo build --release --manifest-path sinit-src/Cargo.toml
+          cargo build --bin rustman-mkpkg --bin repo-add
+          SINIT_SRC="$PWD/sinit-src" ./packaging/publish-sunrise.sh
+
+      - name: Ensure GitHub Pages static files
+        run: |
+          mkdir -p repo
+          touch repo/.nojekyll
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: repo
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
