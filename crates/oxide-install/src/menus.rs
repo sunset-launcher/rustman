@@ -125,10 +125,10 @@ fn build_global_entries(cfg: &OxideConfig) -> Vec<GlobalMenuEntry> {
             separator: false,
             preview: vec![
                 format!("[oxide]          : {}", enabled_str(cfg.mirrors.enable_oxide)),
-                format!("Artix repos      : {} (system/world/galaxy)", enabled_str(cfg.mirrors.enable_artix)),
-                format!("Arch [extra]     : {}", enabled_str(cfg.mirrors.enable_arch_extra)),
-                format!("Artix [lib32]    : {}", enabled_str(cfg.mirrors.enable_lib32)),
-                format!("Arch [multilib]  : {}", enabled_str(cfg.mirrors.enable_multilib)),
+                format!("Core repos       : {} (system/world/galaxy)", enabled_str(cfg.mirrors.enable_artix)),
+                format!("Repo [extra]     : {}", enabled_str(cfg.mirrors.enable_arch_extra)),
+                format!("Repo [lib32]     : {}", enabled_str(cfg.mirrors.enable_lib32)),
+                format!("Repo [multilib]  : {}", enabled_str(cfg.mirrors.enable_multilib)),
                 format!("ParallelDownloads: {}", cfg.parallel_downloads),
             ],
         },
@@ -369,15 +369,15 @@ fn menu_locales(cfg: &mut OxideConfig) {
 
 fn menu_mirrors(cfg: &mut OxideConfig) {
     let options = [
-        ("Arch [extra] fallback repository".to_string(), vec!["Enables 7,461+ extra Arch Linux packages alongside Artix.".into()]),
-        ("Artix [lib32] (32-bit Steam/Wine libs)".to_string(), vec!["Uncomments [lib32] in /etc/rustman/rustman.conf.".into()]),
-        ("Arch [multilib]".to_string(), vec!["Uncomments [multilib] in /etc/rustman/rustman.conf.".into()]),
+        ("Extended [extra] repository".to_string(), vec!["Enables 7,461+ additional desktop & CLI packages.".into()]),
+        ("32-bit [lib32] (Steam/Wine libs)".to_string(), vec!["Uncomments [lib32] in /etc/rustman/rustman.conf.".into()]),
+        ("32-bit [multilib] repository".to_string(), vec!["Uncomments [multilib] in /etc/rustman/rustman.conf.".into()]),
     ];
     let mut init = Vec::new();
     if cfg.mirrors.enable_arch_extra { init.push(0); }
     if cfg.mirrors.enable_lib32 { init.push(1); }
     if cfg.mirrors.enable_multilib { init.push(2); }
-    if let Some(picked) = select_multi("Optional Repositories (Oxide + Artix always enabled)", &options, &init) {
+    if let Some(picked) = select_multi("Optional Repositories (Oxide core repos always enabled)", &options, &init) {
         cfg.mirrors.enable_arch_extra = picked.contains(&0);
         cfg.mirrors.enable_lib32 = picked.contains(&1);
         cfg.mirrors.enable_multilib = picked.contains(&2);
@@ -455,7 +455,7 @@ fn menu_disk(cfg: &mut OxideConfig) {
         cfg.disk.btrfs_subvolumes = confirm_modal(
             "BTRFS Subvolumes",
             &[
-                "Create standard archinstall BTRFS subvolume layout?".into(),
+                "Create standard Oxide BTRFS subvolume layout?".into(),
                 "  @ (/)  @home (/home)  @log (/var/log)  @pkg (/var/cache/pacman/pkg)  @.snapshots".into(),
             ],
         );

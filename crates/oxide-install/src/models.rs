@@ -392,7 +392,7 @@ pub enum SeatAccess {
 impl SeatAccess {
     pub fn as_str(&self) -> &'static str {
         match self {
-            Self::Elogind => "elogind (Artix logind, recommended)",
+            Self::Elogind => "elogind (session logind, recommended)",
             Self::Seatd => "seatd (minimal seat daemon)",
         }
     }
@@ -733,6 +733,7 @@ impl OxideConfig {
             "less".into(),
             "which".into(),
             "openssh".into(),
+            "fastfetch".into(),
             "rustman".into(),
             "sinit".into(),
             "oxide-base".into(),

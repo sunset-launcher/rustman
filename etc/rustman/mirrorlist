@@ -1,4 +1,4 @@
-# Official Artix Linux mirrorlist for rustman ($repo and $arch are expanded automatically)
+# Primary systemd-free mirrorlist for Oxide Linux ($repo and $arch expand automatically)
 
 Server = https://mirror1.artixlinux.org/repos/$repo/os/$arch
 Server = https://mirrors.dotsrc.org/artix-linux/repos/$repo/os/$arch

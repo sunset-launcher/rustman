@@ -1,4 +1,4 @@
-# Official Arch Linux mirrorlist for rustman ($repo and $arch are expanded automatically)
+# Extended package mirrorlist for Oxide Linux ($repo and $arch expand automatically)
 
 Server = https://geo.mirror.pkgbuild.com/$repo/os/$arch
 Server = https://mirrors.kernel.org/archlinux/$repo/os/$arch

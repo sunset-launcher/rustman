@@ -1,9 +1,10 @@
 NAME="Oxide Linux"
 PRETTY_NAME="Oxide Linux 0.1.0 (Ferric)"
 ID=oxide
-ID_LIKE="artix arch"
+BUILD_ID=rolling
 VERSION_ID="0.1.0"
 VERSION="0.1.0"
+ANSI_COLOR="38;5;208"
 HOME_URL="https://sunset-launcher.github.io/rustman/"
 DOCUMENTATION_URL="https://github.com/sunset-launcher/rustman"
 BUG_REPORT_URL="https://github.com/sunset-launcher/rustman/issues"

@@ -361,7 +361,11 @@ fn configure_system(
     }
 
     chroot_cmds.push_str(
-        "command -v ldconfig >/dev/null 2>&1 && ldconfig || true\n\
+        "rm -f /etc/artix-release /etc/arch-release\n\
+         for f in os-release lsb-release issue motd; do [ -f \"/usr/share/oxide-base/$f\" ] && install -m 644 \"/usr/share/oxide-base/$f\" \"/etc/$f\"; done\n\
+         [ -f /usr/share/oxide-base/os-release ] && install -m 644 /usr/share/oxide-base/os-release /usr/lib/os-release\n\
+         printf 'Oxide Linux 0.1.0 (Ferric)\\n' > /etc/oxide-release\n\
+         command -v ldconfig >/dev/null 2>&1 && ldconfig || true\n\
          command -v update-ca-trust >/dev/null 2>&1 && update-ca-trust || true\n\
          command -v esysusers >/dev/null 2>&1 && esysusers || true\n\
          for d in /usr/lib/modules/*; do [ -d \"$d\" ] && depmod -a \"$(basename \"$d\")\"; done\n\

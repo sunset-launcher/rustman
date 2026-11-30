@@ -265,10 +265,10 @@ pub fn main_entry() -> i32 {
 fn print_help() {
     println!(
         "usage: oxide-install [options]
-Guided archinstall-style installer ported to Rust for Oxide Linux (sinit + rustman).
+Guided Rust system installer for Oxide Linux (sinit + rustman).
 
 Options:
-  --config <file.json>     Load archinstall-style JSON configuration
+  --config <file.json>     Load JSON installer configuration
   --rustman-conf <path>    Override /etc/rustman/rustman.conf path
   --silent                 Run without interactive TUI menu
   --dry-run                Print resolved JSON configuration and exit

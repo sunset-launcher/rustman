@@ -1,0 +1,11 @@
+{
+  "logo": {
+    "type": "file-raw",
+    "source": "/usr/share/oxide-base/logo-ansi.txt",
+    "padding": {
+      "top": 1,
+      "left": 2,
+      "right": 3
+    }
+  }
+}

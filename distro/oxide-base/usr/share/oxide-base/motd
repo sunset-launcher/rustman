@@ -1,8 +1,8 @@
 
-[1;38;5;208m      .dOX0O0XOd.       [0m  [1;38;5;214mOxide Linux 0.1.0 (Ferric)[0m — Rust userland. Zero systemd.
-[1;38;5;208m    .OXO' [38;5;220m _ [1;38;5;208m 'OXO.     [0m  Init   : [1;38;5;208msinit[0m (Rust PID 1: OpenRC + runit)
-[1;38;5;202m   ;OX;   [38;5;220m/ \[1;38;5;202m   ;XO;    [0m  Pkg    : [1;38;5;208mrustman[0m (Rust alpm-rs + hooks)
-[1;38;5;202m   ;OX;   [38;5;220m\_/[1;38;5;202m   ;XO;    [0m  Tools  : oxide-info | oxide-install
-[1;38;5;166m    'OXO.     .OXO'     [0m  Repos  : oxide + artix + arch [extra]
-[1;38;5;166m      'dOX0O0XOd'       [0m
+ [1;38;5;208m      .dOX0O0XOd.        [0m   [1;38;5;214mOxide Linux 0.1.0 (Ferric) [0m — Rust userland. Zero systemd.
+ [1;38;5;208m    .OXO'  [38;5;220m _  [1;38;5;208m 'OXO.      [0m  Init   :  [1;38;5;208msinit [0m (Rust PID 1: OpenRC + runit)
+ [1;38;5;202m   ;OX;    [38;5;220m/ \ [1;38;5;202m   ;XO;     [0m  Pkg    :  [1;38;5;208mrustman [0m (Rust alpm-rs + hooks)
+ [1;38;5;202m   ;OX;    [38;5;220m\_/ [1;38;5;202m   ;XO;     [0m  Tools  : oxide-info | oxide-install
+ [1;38;5;166m    'OXO.     .OXO'      [0m  Repos  : oxide + system + world + galaxy + extra
+ [1;38;5;166m      'dOX0O0XOd'        [0m
 

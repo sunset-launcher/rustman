@@ -157,7 +157,7 @@ install -m 644 "$ROOT_DIR/etc/rustman/rustman.conf" "$ROOT_DIR/etc/rustman/mirro
 
 # 3. Stage oxide-base branding, logos, & installer
 BASE_VER="0.1.0"
-BASE_REL="1"
+BASE_REL="3"
 BASE_PKG="$REPO_DIR/oxide-base-${BASE_VER}-${BASE_REL}-${ARCH}.pkg.tar.zst"
 
 cp -a "$ROOT_DIR/distro/oxide-base/." "$STAGE_BASE/"
@@ -224,7 +224,7 @@ fi
   --name oxide-base \
   --base oxide-base \
   --version "${BASE_VER}-${BASE_REL}" \
-  --desc "Oxide Linux base branding, ASCII/SVG/PNG/ICO logos, and Rust archinstall port" \
+  --desc "Oxide Linux base branding, ASCII/SVG/PNG/ICO logos, fastfetch profile, and Rust installer" \
   --url "https://sunset-launcher.github.io/rustman/" \
   --arch "$ARCH" \
   --license MIT \

@@ -97,6 +97,7 @@ PKGS=(
   grub
   efibootmgr
   openssh
+  fastfetch
   rustman
   sinit
   oxide-base
@@ -120,11 +121,17 @@ export PATH=/usr/bin:/usr/sbin:/bin:/sbin
 
 # Ensure sinit is PID 1 init and Oxide branding is applied (even when bootstrapped unprivileged)
 ln -sf sinit /usr/bin/init
+rm -f /etc/artix-release /etc/arch-release /usr/lib/os-release
 for f in os-release lsb-release issue hostname hosts motd; do
   if [ -f "/usr/share/oxide-base/\$f" ]; then
+    rm -f "/etc/\$f"
     install -m 644 "/usr/share/oxide-base/\$f" "/etc/\$f"
   fi
 done
+if [ -f /usr/share/oxide-base/os-release ]; then
+  install -m 644 /usr/share/oxide-base/os-release /usr/lib/os-release
+fi
+printf 'Oxide Linux 0.1.0 (Ferric)\n' > /etc/oxide-release
 if [ -d /etc/sinit/conf.d ]; then
   printf 'hostname="oxide"\n' > /etc/sinit/conf.d/hostname
 fi
