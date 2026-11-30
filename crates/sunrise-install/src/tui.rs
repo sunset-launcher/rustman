@@ -1,6 +1,6 @@
 //! Split-pane raw-termios TUI engine matching official `archinstall` UX.
 
-use std::io::{self, Read, Write};
+use std::io::{self, Write};
 use std::mem::MaybeUninit;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -79,19 +79,36 @@ pub fn term_size() -> (usize, usize) {
     }
 }
 
-pub fn read_key() -> Key {
-    let mut stdin = io::stdin();
-    let mut b = [0u8; 1];
-    if stdin.read(&mut b).unwrap_or(0) == 0 {
-        return Key::Esc;
+/// Reads one byte directly from kernel `STDIN_FILENO` (bypassing Rust's `BufReader` in `io::stdin()`
+/// so `libc::poll(STDIN_FILENO)` accurately reflects queued escape-sequence bytes).
+fn read_raw_byte() -> Option<u8> {
+    let mut b = 0u8;
+    loop {
+        let n = unsafe { libc::read(libc::STDIN_FILENO, (&mut b as *mut u8).cast(), 1) };
+        if n == 1 {
+            return Some(b);
+        }
+        if n == 0 {
+            return None;
+        }
+        let err = std::io::Error::last_os_error();
+        if err.kind() != std::io::ErrorKind::Interrupted {
+            return None;
+        }
     }
-    match b[0] {
+}
+
+pub fn read_key() -> Key {
+    let Some(first) = read_raw_byte() else {
+        return Key::Esc;
+    };
+    match first {
         b'\r' | b'\n' => Key::Enter,
         b' ' => Key::Space,
         b'\t' => Key::Tab,
         127 | 8 => Key::Backspace,
         3 => Key::Esc, // Ctrl-C exits cleanly via Esc handling
-        27 => read_escape_seq(&mut stdin),
+        27 => read_escape_seq(),
         c if c < 32 => Key::Unknown,
         first => {
             if first < 0x80 {
@@ -109,9 +126,10 @@ pub fn read_key() -> Key {
                 let mut utf = [0u8; 4];
                 utf[0] = first;
                 for slot in utf.iter_mut().take(len).skip(1) {
-                    if stdin.read_exact(std::slice::from_mut(slot)).is_err() {
+                    let Some(next) = read_raw_byte() else {
                         return Key::Unknown;
-                    }
+                    };
+                    *slot = next;
                 }
                 std::str::from_utf8(&utf[..len])
                     .ok()
@@ -123,46 +141,42 @@ pub fn read_key() -> Key {
     }
 }
 
-fn read_escape_seq(stdin: &mut io::Stdin) -> Key {
+fn read_escape_seq() -> Key {
     // Poll briefly to distinguish bare Esc from CSI sequences like ESC [ A
     let mut pfd = libc::pollfd {
         fd: libc::STDIN_FILENO,
         events: libc::POLLIN,
         revents: 0,
     };
-    let ready = unsafe { libc::poll(&mut pfd, 1, 150) };
+    let ready = unsafe { libc::poll(&mut pfd, 1, 80) };
     if ready <= 0 {
         return Key::Esc;
     }
-    let mut next = [0u8; 1];
-    if stdin.read(&mut next).unwrap_or(0) == 0 {
+    let Some(next) = read_raw_byte() else {
+        return Key::Esc;
+    };
+    if next != b'[' && next != b'O' {
         return Key::Esc;
     }
-    if next[0] != b'[' && next[0] != b'O' {
+    let Some(code) = read_raw_byte() else {
         return Key::Esc;
-    }
-    let mut code = [0u8; 1];
-    if stdin.read(&mut code).unwrap_or(0) == 0 {
-        return Key::Esc;
-    }
-    if code[0].is_ascii_digit() {
-        let first_digit = code[0];
-        let mut cur = first_digit;
+    };
+    if code.is_ascii_digit() {
+        let mut cur = code;
         // Consume CSI sequence until final byte (0x40..=0x7E) so no stray '~' stays queued
         while !(0x40..=0x7e).contains(&cur) {
-            let mut b = [0u8; 1];
-            if stdin.read(&mut b).unwrap_or(0) == 0 {
+            let Some(b) = read_raw_byte() else {
                 break;
-            }
-            cur = b[0];
+            };
+            cur = b;
         }
-        return match (first_digit, cur) {
+        return match (code, cur) {
             (b'5', b'~') => Key::PageUp,
             (b'6', b'~') => Key::PageDown,
             _ => Key::Unknown,
         };
     }
-    match code[0] {
+    match code {
         b'A' => Key::Up,
         b'B' => Key::Down,
         b'C' => Key::Right,
