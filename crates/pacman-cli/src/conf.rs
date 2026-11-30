@@ -17,6 +17,12 @@ const DEFAULT_MIRRORS: &[&str] = &[
     "https://artix.unixpeople.org/repos/$repo/os/$arch",
     "https://mirror.clarkson.edu/artix-linux/repos/$repo/os/$arch",
 ];
+const DEFAULT_ARCH_MIRRORS: &[&str] = &[
+    "https://geo.mirror.pkgbuild.com/$repo/os/$arch",
+    "https://mirrors.kernel.org/archlinux/$repo/os/$arch",
+    "https://mirror.rackspace.com/archlinux/$repo/os/$arch",
+    "https://fastly.mirror.pkgbuild.com/$repo/os/$arch",
+];
 
 #[derive(Clone, Debug, Default)]
 pub struct ConfigOverrides {
@@ -97,6 +103,8 @@ impl Default for PacmanConfig {
             assume_installed: vec![
                 "init".into(),
                 "systemd".into(),
+                "systemd-libs".into(),
+                "libsystemd".into(),
                 "systemd-sysvcompat".into(),
                 "init-logind".into(),
                 "svc-manager".into(),
@@ -110,6 +118,7 @@ impl Default for PacmanConfig {
             ],
             ignore_pkg: vec![
                 "systemd".into(),
+                "systemd-libs".into(),
                 "systemd-sysvcompat".into(),
                 "systemd-ukify".into(),
                 "systemd-resolvconf".into(),
@@ -390,6 +399,19 @@ impl PacmanConfig {
                     usage: db_usage::ALL,
                 });
             }
+            cfg.repos.push(RepoSection {
+                name: "extra".to_string(),
+                raw_servers: DEFAULT_ARCH_MIRRORS
+                    .iter()
+                    .map(|s| (*s).to_string())
+                    .collect(),
+                raw_cache_servers: Vec::new(),
+                servers: Vec::new(),
+                cache_servers: Vec::new(),
+                siglevel: siglevel::USE_DEFAULT,
+                siglevel_mask: 0,
+                usage: db_usage::ALL,
+            });
         }
 
         if let Some(a) = &ov.arch {
@@ -771,12 +793,14 @@ mod tests {
         assert!(cfg.ignore_pkg.contains(&"systemd".to_string()));
         assert!(cfg.assume_installed.contains(&"systemd".to_string()));
         assert!(cfg.assume_installed.contains(&"init-logind".to_string()));
-        assert_eq!(cfg.repos.len(), 4);
+        assert_eq!(cfg.repos.len(), 5);
         assert_eq!(cfg.repos[0].name, "sunrise");
         assert_eq!(cfg.repos[1].name, "system");
         assert_eq!(cfg.repos[2].name, "world");
         assert_eq!(cfg.repos[3].name, "galaxy");
+        assert_eq!(cfg.repos[4].name, "extra");
         assert!(cfg.repos[1].servers[0].contains("system/os/"));
+        assert!(cfg.repos[4].servers[0].contains("extra/os/"));
 
         let _ = fs::remove_dir_all(&dir);
     }

@@ -40,7 +40,7 @@ cp -a "$SINIT_SRC/etc/sinit/." "$STAGE_SINIT/etc/sinit/"
 
 # 2. Stage rustman release binaries + config
 RUSTMAN_VER="$(awk -F'"' '/^version =/{print $2; exit}' "$ROOT_DIR/Cargo.toml")"
-RUSTMAN_REL="2"
+RUSTMAN_REL="3"
 RUSTMAN_PKG="$REPO_DIR/rustman-${RUSTMAN_VER}-${RUSTMAN_REL}-${ARCH}.pkg.tar.zst"
 
 if [[ ! -x "$ROOT_DIR/target/release/rustman" ]]; then
@@ -51,7 +51,7 @@ install -d "$STAGE_RUSTMAN/usr/bin" "$STAGE_RUSTMAN/etc/rustman"
 for b in rustman pacman pacman-conf vercmp repo-add repo-remove rustman-repo-add rustman-mkpkg; do
   install -m 755 "$ROOT_DIR/target/release/$b" "$STAGE_RUSTMAN/usr/bin/$b"
 done
-install -m 644 "$ROOT_DIR/etc/rustman/rustman.conf" "$ROOT_DIR/etc/rustman/mirrorlist" "$STAGE_RUSTMAN/etc/rustman/"
+install -m 644 "$ROOT_DIR/etc/rustman/rustman.conf" "$ROOT_DIR/etc/rustman/mirrorlist" "$ROOT_DIR/etc/rustman/mirrorlist-arch" "$STAGE_RUSTMAN/etc/rustman/"
 
 # 3. Build .pkg.tar.zst packages and update sunrise repo DB (--copy-db for GitHub Pages)
 MKPKG_BIN="${MKPKG_BIN:-$ROOT_DIR/target/debug/rustman-mkpkg}"
@@ -101,7 +101,8 @@ fi
   --conflict pacman \
   --replaces pacman \
   --backup etc/rustman/rustman.conf \
-  --backup etc/rustman/mirrorlist
+  --backup etc/rustman/mirrorlist \
+  --backup etc/rustman/mirrorlist-arch
 
 "$REPO_ADD_BIN" --copy-db "$REPO_DIR/sunrise.db.tar.zst" "$SINIT_PKG" "$RUSTMAN_PKG"
 

@@ -32,7 +32,7 @@ install: release
 		target/release/rustman-repo-add \
 		target/release/rustman-mkpkg \
 		"$(DESTDIR)$(BINDIR)/"
-	install -m 644 etc/rustman/rustman.conf etc/rustman/mirrorlist "$(DESTDIR)$(CONFDIR)/"
+	install -m 644 etc/rustman/rustman.conf etc/rustman/mirrorlist etc/rustman/mirrorlist-arch "$(DESTDIR)$(CONFDIR)/"
 
 uninstall:
 	rm -f \

@@ -759,6 +759,7 @@ fn sunrise_sinit_no_systemd_e2e() {
     assert!(repos_out.lines().any(|l| l == "system"));
     assert!(repos_out.lines().any(|l| l == "world"));
     assert!(repos_out.lines().any(|l| l == "galaxy"));
+    assert!(repos_out.lines().any(|l| l == "extra"));
 
     let pconf_init = Command::new(env!("CARGO_BIN_EXE_pacman-conf"))
         .args(["--rootdir", root.to_str().unwrap(), "InitSystem"])
