@@ -342,11 +342,12 @@ fn extract_package_archive(
                     out.write_all(&buf[..n])?;
                 }
                 out.flush()?;
+                apply_entry_metadata(&extract_target, entry_uid, entry_gid, entry_mtime);
+                // Set permissions after lchown so setuid/setgid bits (e.g. sudo 4755) are preserved.
                 let _ = fs::set_permissions(
                     &extract_target,
                     fs::Permissions::from_mode(mode & 0o7777),
                 );
-                apply_entry_metadata(&extract_target, entry_uid, entry_gid, entry_mtime);
             }
         }
 

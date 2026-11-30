@@ -1,7 +1,7 @@
 # Maintainer: Sunrise Linux
 pkgname=rustman
 pkgver=0.1.0
-pkgrel=4
+pkgrel=5
 pkgdesc='Arch Linux (pacman/libalpm) compatible package manager written in Rust for Sunrise'
 arch=('x86_64' 'aarch64')
 url='https://github.com/sunset-launcher/rustman'

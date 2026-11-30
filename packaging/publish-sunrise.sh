@@ -26,7 +26,7 @@ rm -f "$REPO_DIR"/*.pkg.tar.zst "$REPO_DIR"/sunrise.db* "$REPO_DIR"/sunrise.file
 
 # 1. Stage sinit from sinit-sunrise-init-system
 SINIT_VER="$(awk -F'"' '/^version =/{print $2; exit}' "$SINIT_SRC/Cargo.toml")"
-SINIT_REL="6"
+SINIT_REL="7"
 SINIT_PKG="$REPO_DIR/sinit-${SINIT_VER}-${SINIT_REL}-${ARCH}.pkg.tar.zst"
 
 if [[ ! -x "$SINIT_SRC/target/release/sinit" ]]; then
@@ -118,9 +118,30 @@ start() {
 EOF
 chmod 755 "$STAGE_SINIT/etc/sinit/init.d/localmount"
 
+# Skip already-mounted filesystems during boot fsck (root is checked by initramfs)
+cat > "$STAGE_SINIT/etc/sinit/init.d/fsck" <<'EOF'
+#!/bin/sh
+# boot: check local filesystems not yet mounted
+
+description="Check local filesystems"
+
+depend() {
+	after udevd
+	before localmount
+}
+
+start() {
+	command -v fsck >/dev/null 2>&1 || return 0
+	fsck -A -T -a -M
+	_rc=$?
+	[ "$_rc" -le 1 ]
+}
+EOF
+chmod 755 "$STAGE_SINIT/etc/sinit/init.d/fsck"
+
 # 2. Stage rustman release binaries + config
 RUSTMAN_VER="$(awk -F'"' '/^version =/{print $2; exit}' "$ROOT_DIR/Cargo.toml")"
-RUSTMAN_REL="4"
+RUSTMAN_REL="5"
 RUSTMAN_PKG="$REPO_DIR/rustman-${RUSTMAN_VER}-${RUSTMAN_REL}-${ARCH}.pkg.tar.zst"
 
 if [[ ! -x "$ROOT_DIR/target/release/rustman" ]]; then
