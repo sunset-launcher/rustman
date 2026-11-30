@@ -157,7 +157,7 @@ install -m 644 "$ROOT_DIR/etc/rustman/rustman.conf" "$ROOT_DIR/etc/rustman/mirro
 
 # 3. Stage sunrise-base branding, logos, & installer
 BASE_VER="0.1.0"
-BASE_REL="6"
+BASE_REL="7"
 BASE_PKG="$REPO_DIR/sunrise-base-${BASE_VER}-${BASE_REL}-${ARCH}.pkg.tar.zst"
 
 cp -a "$ROOT_DIR/distro/sunrise-base/." "$STAGE_BASE/"

@@ -145,16 +145,28 @@ fn read_escape_seq(stdin: &mut io::Stdin) -> Key {
     if stdin.read(&mut code).unwrap_or(0) == 0 {
         return Key::Esc;
     }
+    if code[0].is_ascii_digit() {
+        let first_digit = code[0];
+        let mut cur = first_digit;
+        // Consume CSI sequence until final byte (0x40..=0x7E) so no stray '~' stays queued
+        while !(0x40..=0x7e).contains(&cur) {
+            let mut b = [0u8; 1];
+            if stdin.read(&mut b).unwrap_or(0) == 0 {
+                break;
+            }
+            cur = b[0];
+        }
+        return match (first_digit, cur) {
+            (b'5', b'~') => Key::PageUp,
+            (b'6', b'~') => Key::PageDown,
+            _ => Key::Unknown,
+        };
+    }
     match code[0] {
         b'A' => Key::Up,
         b'B' => Key::Down,
         b'C' => Key::Right,
         b'D' => Key::Left,
-        b'5' | b'6' => {
-            let mut tilde = [0u8; 1];
-            let _ = stdin.read(&mut tilde);
-            if code[0] == b'5' { Key::PageUp } else { Key::PageDown }
-        }
         _ => Key::Unknown,
     }
 }
@@ -228,7 +240,7 @@ pub fn global_menu_step(
         let (cols, rows) = term_size();
         let body_rows = rows.saturating_sub(5).max(5);
         let left_w = ((cols * 42) / 100).max(26).min(cols.saturating_sub(20));
-        let right_w = cols.saturating_sub(left_w + 3);
+        let right_w = cols.saturating_sub(left_w + 4);
 
         if *cursor < scroll {
             scroll = *cursor;
@@ -257,7 +269,7 @@ pub fn global_menu_step(
                     } else {
                         " "
                     };
-                    let text = pad_str(&ent.label, left_w.saturating_sub(5));
+                    let text = pad_str(&ent.label, left_w.saturating_sub(7));
                     if idx == *cursor {
                         format!("\x1b[48;5;237;1;38;5;220m > [{check}\x1b[48;5;237;1;38;5;220m] {text}\x1b[0m")
                     } else {
@@ -354,20 +366,23 @@ pub fn select_one(
 
         draw_header(&mut out, cols, "Sunrise Linux Installer", header);
         let filter_line = if filtering {
-            format!("\x1b[38;5;220m  Filter: {search}_\x1b[0m")
+            format!("\x1b[38;5;220m  {}\x1b[0m", clip_str(&format!("Filter: {search}_"), cols.saturating_sub(3)))
         } else if !search.is_empty() {
-            format!("\x1b[38;5;214m  Filter: {search}\x1b[0m  (press / to edit, Esc to clear)")
+            format!(
+                "\x1b[38;5;214m  {}\x1b[0m",
+                clip_str(&format!("Filter: {search}  (/ to edit, Esc to clear)"), cols.saturating_sub(3))
+            )
         } else {
             "\x1b[38;5;244m  Press '/' to filter...\x1b[0m".to_string()
         };
         let _ = write!(out, "{filter_line}\x1b[K\r\n");
 
         let left_w = if has_preview {
-            ((cols * 45) / 100).max(26)
+            ((cols * 45) / 100).max(26).min(cols.saturating_sub(20))
         } else {
             cols.saturating_sub(2)
         };
-        let right_w = cols.saturating_sub(left_w + 3);
+        let right_w = cols.saturating_sub(left_w + 4);
         let preview = filtered
             .get(cursor)
             .and_then(|&orig| items.get(orig))
@@ -376,7 +391,7 @@ pub fn select_one(
 
         for r in 0..body_rows {
             let line = if let Some(&orig_idx) = filtered.get(scroll + r) {
-                let lbl = pad_str(&items[orig_idx].0, left_w.saturating_sub(4));
+                let lbl = pad_str(&items[orig_idx].0, left_w.saturating_sub(3));
                 if scroll + r == cursor {
                     format!("\x1b[48;5;237;1;38;5;220m > {lbl}\x1b[0m")
                 } else {
@@ -481,8 +496,8 @@ pub fn select_multi(
         }
 
         draw_header(&mut out, cols, "Sunrise Linux Installer", header);
-        let left_w = ((cols * 50) / 100).max(28);
-        let right_w = cols.saturating_sub(left_w + 3);
+        let left_w = ((cols * 50) / 100).max(28).min(cols.saturating_sub(20));
+        let right_w = cols.saturating_sub(left_w + 4);
         let preview = items.get(cursor).map(|(_, p)| p.as_slice()).unwrap_or(&[]);
 
         for r in 0..body_rows {

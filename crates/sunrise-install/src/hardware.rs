@@ -171,7 +171,7 @@ pub fn detect_default_gfx() -> GfxDriver {
 
 pub fn list_disks() -> Vec<DiskInfo> {
     let Ok(out) = Command::new("lsblk")
-        .args(["-dnP", "-o", "NAME,SIZE,MODEL,TRAN,TYPE"])
+        .args(["-dnPp", "-o", "NAME,SIZE,MODEL,TRAN,TYPE"])
         .output()
     else {
         return Vec::new();
@@ -186,8 +186,17 @@ pub fn list_disks() -> Vec<DiskInfo> {
             if ty != "disk" {
                 return None;
             }
+            let raw_name = extract_kv(line, "NAME")?;
+            let path = if raw_name.starts_with('/') {
+                raw_name
+            } else {
+                format!("/dev/{raw_name}")
+            };
+            if path.starts_with("/dev/zram") {
+                return None;
+            }
             Some(DiskInfo {
-                path: extract_kv(line, "NAME")?,
+                path,
                 size: extract_kv(line, "SIZE").unwrap_or_default(),
                 model: extract_kv(line, "MODEL").unwrap_or_default(),
                 transport: extract_kv(line, "TRAN").unwrap_or_default(),

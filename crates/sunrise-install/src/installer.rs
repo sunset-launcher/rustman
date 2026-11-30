@@ -169,23 +169,25 @@ fn install_packages(cfg: &SunriseConfig, target: &Path) -> Result<(), String> {
         }
     } else {
         println!("==> Synchronizing package databases via rustman...");
-        run_checked(
-            Command::new("rustman").args([
-                "--config",
-                &conf_str,
-                "--root",
-                &root_str,
-                "--dbpath",
-                &db_str,
-                "--cachedir",
-                &cache_str,
-                "--logfile",
-                &log_str,
-                "-Sy",
-                "--noconfirm",
-            ]),
-            "rustman -Sy",
-        )?;
+        let sy_args = [
+            "--config",
+            &conf_str,
+            "--root",
+            &root_str,
+            "--dbpath",
+            &db_str,
+            "--cachedir",
+            &cache_str,
+            "--logfile",
+            &log_str,
+            "-Sy",
+            "--noconfirm",
+        ];
+        if let Err(first_err) = run_checked(Command::new("rustman").args(sy_args), "rustman -Sy") {
+            eprintln!("==> Retrying database sync in 3s ({first_err})...");
+            std::thread::sleep(std::time::Duration::from_secs(3));
+            run_checked(Command::new("rustman").args(sy_args), "rustman -Sy")?;
+        }
     }
 
     let pkgs = cfg.resolved_packages();
