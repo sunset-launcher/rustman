@@ -32,7 +32,7 @@ impl MountGuard {
             "boot/efi",
             "home",
             "var/log",
-            "var/cache/pacman/pkg",
+            "var/cache/rustman/pkg",
             ".snapshots",
         ] {
             let p = self.target.join(sub);
@@ -208,7 +208,7 @@ pub fn prepare_and_mount(disk_cfg: &DiskConfig) -> Result<(MountGuard, PreparedS
             ("@", ""),
             ("@home", "home"),
             ("@log", "var/log"),
-            ("@pkg", "var/cache/pacman/pkg"),
+            ("@pkg", "var/cache/rustman/pkg"),
             ("@.snapshots", ".snapshots"),
         ];
         for (sv, rel) in subvol_mounts {

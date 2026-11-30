@@ -9,7 +9,7 @@ use alpm_rs::dload::CleanMethod;
 use alpm_rs::signing::{merge_siglevel, siglevel};
 use alpm_rs::util::glob_match;
 
-const DEFAULT_CONFIG_PATHS: &[&str] = &["/etc/rustman/rustman.conf", "/etc/pacman.conf"];
+const DEFAULT_CONFIG_PATHS: &[&str] = &["/etc/rustman/rustman.conf"];
 const DEFAULT_OXIDE_MIRROR: &str = "https://sunset-launcher.github.io/rustman/$repo/os/$arch";
 const DEFAULT_MIRRORS: &[&str] = &[
     "https://mirror1.artixlinux.org/repos/$repo/os/$arch",
@@ -93,10 +93,10 @@ impl Default for PacmanConfig {
         Self {
             root_dir: PathBuf::from("/"),
             sysroot: None,
-            db_path: PathBuf::from("/var/lib/pacman"),
-            cache_dirs: vec![PathBuf::from("/var/cache/pacman/pkg")],
-            hook_dirs: vec![PathBuf::from("/etc/pacman.d/hooks")],
-            gpg_dir: PathBuf::from("/etc/pacman.d/gnupg"),
+            db_path: PathBuf::from("/var/lib/rustman"),
+            cache_dirs: vec![PathBuf::from("/var/cache/rustman/pkg")],
+            hook_dirs: vec![PathBuf::from("/etc/rustman/hooks")],
+            gpg_dir: PathBuf::from("/etc/rustman/gnupg"),
             log_file: PathBuf::from("/var/log/rustman.log"),
             architectures: vec![std::env::consts::ARCH.to_string()],
             init_system: Some("sinit".into()),
@@ -331,8 +331,8 @@ impl PacmanConfig {
             ..Default::default()
         };
         let mut explicit_root: Option<PathBuf> = None;
-        let mut raw_db = PathBuf::from("/var/lib/pacman");
-        let mut raw_gpg = PathBuf::from("/etc/pacman.d/gnupg");
+        let mut raw_db = PathBuf::from("/var/lib/rustman");
+        let mut raw_gpg = PathBuf::from("/etc/rustman/gnupg");
         let mut raw_log = PathBuf::from("/var/log/rustman.log");
         let mut clean_methods: Vec<String> = Vec::new();
         let mut explicit_color = false;
@@ -483,7 +483,7 @@ impl PacmanConfig {
         if !ov.cache_dirs.is_empty() {
             cfg.cache_dirs = ov.cache_dirs.clone();
         } else if cfg.cache_dirs.is_empty() {
-            cfg.cache_dirs = vec![join_root(&cfg.root_dir, Path::new("/var/cache/pacman/pkg"))];
+            cfg.cache_dirs = vec![join_root(&cfg.root_dir, Path::new("/var/cache/rustman/pkg"))];
         } else {
             cfg.cache_dirs = cfg
                 .cache_dirs
@@ -495,7 +495,7 @@ impl PacmanConfig {
         if !ov.hook_dirs.is_empty() {
             cfg.hook_dirs = ov.hook_dirs.clone();
         } else if cfg.hook_dirs.is_empty() {
-            cfg.hook_dirs = vec![join_root(&cfg.root_dir, Path::new("/etc/pacman.d/hooks"))];
+            cfg.hook_dirs = vec![join_root(&cfg.root_dir, Path::new("/etc/rustman/hooks"))];
         } else {
             cfg.hook_dirs = cfg
                 .hook_dirs

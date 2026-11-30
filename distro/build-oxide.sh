@@ -32,7 +32,7 @@ echo "==> Refreshing local [oxide] repository packages..."
 
 [ -d "$WORK_DIR" ] && chmod -R u+rwX "$WORK_DIR" || true
 rm -rf "$WORK_DIR"
-mkdir -p "$ROOTFS/etc/rustman" "$ROOTFS/var/lib/pacman" "$ROOTFS/var/cache/pacman/pkg" "$ROOTFS/var/log"
+mkdir -p "$ROOTFS/etc/rustman/hooks" "$ROOTFS/var/lib/rustman" "$ROOTFS/var/cache/rustman/pkg" "$ROOTFS/var/log"
 mkdir -p "$INITRD_DIR" "$ISO_DIR/boot/grub" "$ISO_DIR/boot/oxide" "$OUT_DIR"
 
 # Install target system configs (using GitHub Pages URL for runtime)
@@ -42,10 +42,10 @@ cp "$ROOT_DIR/etc/rustman/rustman.conf" "$ROOT_DIR/etc/rustman/mirrorlist" "$ROO
 cat > "$BUILD_CONF" <<EOF
 [options]
 RootDir           = $ROOTFS
-DBPath            = $ROOTFS/var/lib/pacman
-CacheDir          = $ROOTFS/var/cache/pacman/pkg
-HookDir           = $ROOTFS/etc/pacman.d/hooks
-GPGDir            = $ROOTFS/etc/pacman.d/gnupg
+DBPath            = $ROOTFS/var/lib/rustman
+CacheDir          = $ROOTFS/var/cache/rustman/pkg
+HookDir           = $ROOTFS/etc/rustman/hooks
+GPGDir            = $ROOTFS/etc/rustman/gnupg
 LogFile           = $ROOTFS/var/log/rustman.log
 Architecture      = $ARCH
 InitSystem        = sinit
@@ -73,7 +73,7 @@ Include = $ROOT_DIR/etc/rustman/mirrorlist-arch
 EOF
 
 echo "==> Bootstrapping Oxide Linux $VERSION ($ARCH) rootfs via rustman..."
-"$RUSTMAN_BIN" --config "$BUILD_CONF" --root "$ROOTFS" --dbpath "$ROOTFS/var/lib/pacman" --cachedir "$ROOTFS/var/cache/pacman/pkg" --logfile "$ROOTFS/var/log/rustman.log" -Sy --noconfirm
+"$RUSTMAN_BIN" --config "$BUILD_CONF" --root "$ROOTFS" --dbpath "$ROOTFS/var/lib/rustman" --cachedir "$ROOTFS/var/cache/rustman/pkg" --logfile "$ROOTFS/var/log/rustman.log" -Sy --noconfirm
 
 PKGS=(
   base
@@ -102,7 +102,7 @@ PKGS=(
   oxide-base
 )
 
-"$RUSTMAN_BIN" --config "$BUILD_CONF" --root "$ROOTFS" --dbpath "$ROOTFS/var/lib/pacman" --cachedir "$ROOTFS/var/cache/pacman/pkg" --logfile "$ROOTFS/var/log/rustman.log" -S --noconfirm "${PKGS[@]}"
+"$RUSTMAN_BIN" --config "$BUILD_CONF" --root "$ROOTFS" --dbpath "$ROOTFS/var/lib/rustman" --cachedir "$ROOTFS/var/cache/rustman/pkg" --logfile "$ROOTFS/var/log/rustman.log" -S --noconfirm "${PKGS[@]}"
 
 echo "==> Configuring Oxide rootfs inside user-namespace chroot..."
 # Ensure target /etc/rustman preserves GitHub Pages config & mirrorlists
@@ -160,8 +160,8 @@ chmod 1777 /tmp
 CHROOT_EOF
 
 # Also fix sync db timestamps/cache cleanup: clear downloaded package tarballs to keep ISO small,
-# while preserving pacman sync DBs so 'rustman -Ss' works offline out of the box.
-rm -rf "$ROOTFS/var/cache/pacman/pkg/"* "$ROOTFS/tmp/"*
+# while preserving rustman sync DBs so 'rustman -Ss' works offline out of the box.
+rm -rf "$ROOTFS/var/cache/rustman/pkg/"* "$ROOTFS/tmp/"*
 
 echo "==> Creating rootfs tarball: $OUT_DIR/oxide-$VERSION-$ARCH-rootfs.tar.zst..."
 (cd "$ROOTFS" && unshare -Ur tar --zstd -cpf "$OUT_DIR/oxide-$VERSION-$ARCH-rootfs.tar.zst" .)

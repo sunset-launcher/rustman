@@ -16,7 +16,7 @@ HOST="$(cat /etc/hostname 2>/dev/null || uname -n)"
 USER_NAME="${USER:-$(id -un 2>/dev/null || echo root)}"
 PID1="$(cat /proc/1/comm 2>/dev/null || echo unknown) ($(readlink -f /proc/1/exe 2>/dev/null || echo sinit))"
 PKGS="$(rustman -Qq 2>/dev/null | wc -l || echo 0)"
-REPOS="$(pacman-conf --repo-list 2>/dev/null | tr '\n' ' ')"
+REPOS="$(rustman-conf --repo-list 2>/dev/null | tr '\n' ' ')"
 UPTIME="$(awk '{m=int($1/60); h=int(m/60); printf "%dh %dm", h, m%60}' /proc/uptime 2>/dev/null || echo "0m")"
 MEM="$(awk '/MemTotal/{t=$2} /MemAvailable/{a=$2} END{if(t>0) printf "%dMiB / %dMiB", (t-a)/1024, t/1024}' /proc/meminfo 2>/dev/null || echo "?")"
 

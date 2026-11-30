@@ -1,7 +1,7 @@
 # Maintainer: Oxide Linux
 pkgname=oxide-base
 pkgver=0.1.0
-pkgrel=6
+pkgrel=7
 pkgdesc='Oxide Linux base branding, ASCII/SVG/PNG/ICO logos, fastfetch profile, and Rust installer'
 arch=('x86_64' 'aarch64')
 url='https://sunset-launcher.github.io/rustman/'

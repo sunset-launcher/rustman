@@ -272,7 +272,7 @@ Options:
   --rustman-conf <path>    Override /etc/rustman/rustman.conf path
   --silent                 Run without interactive TUI menu
   --dry-run                Print resolved JSON configuration and exit
-  --offline                Reuse existing /var/lib/pacman/sync databases
+  --offline                Reuse existing /var/lib/rustman/sync databases
   --skip-boot              Do not install a bootloader
   --disk <dev>             Target disk for silent installation (implies --silent)
   --filesystem <fs>        ext4 | btrfs | xfs | f2fs

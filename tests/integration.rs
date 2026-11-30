@@ -414,7 +414,7 @@ post_upgrade() { echo "post_upgrade:$1:$2" >> "$RUSTMAN_ROOT/var/log/hooks.log";
     assert_eq!(fs::read_to_string(root.join("etc/app.conf")).unwrap(), "mode=v1\n");
     assert_eq!(fs::read_link(root.join("usr/bin/sh")).unwrap(), PathBuf::from("bash"));
     assert_eq!(
-        fs::read_to_string(root.join("var/lib/pacman/local/ALPM_DB_VERSION")).unwrap(),
+        fs::read_to_string(root.join("var/lib/rustman/local/ALPM_DB_VERSION")).unwrap(),
         "9\n"
     );
     let hooks = fs::read_to_string(root.join("var/log/hooks.log")).unwrap();
@@ -580,7 +580,7 @@ fn extended_pacman_features_e2e() {
     assert!(repo_dir.join("extra.files.tar.zst").is_file());
     assert!(repo_dir.join("extra.files").is_symlink());
 
-    let conf_path = tmp.join("pacman.conf");
+    let conf_path = tmp.join("rustman.conf");
     fs::write(
         &conf_path,
         format!(
@@ -590,42 +590,42 @@ fn extended_pacman_features_e2e() {
     )
     .unwrap();
 
-    // pacman-conf checks
-    let pconf = Command::new(env!("CARGO_BIN_EXE_pacman-conf"))
+    // rustman-conf checks
+    let pconf = Command::new(env!("CARGO_BIN_EXE_rustman-conf"))
         .args(["--config", conf_path.to_str().unwrap(), "--repo-list"])
         .output()
         .unwrap();
     assert!(pconf.status.success());
     assert_eq!(String::from_utf8_lossy(&pconf.stdout).trim(), "extra");
 
-    let pconf_pd = Command::new(env!("CARGO_BIN_EXE_pacman-conf"))
+    let pconf_pd = Command::new(env!("CARGO_BIN_EXE_rustman-conf"))
         .args(["--config", conf_path.to_str().unwrap(), "ParallelDownloads"])
         .output()
         .unwrap();
     assert_eq!(String::from_utf8_lossy(&pconf_pd.stdout).trim(), "4");
 
-    // Sync via pacman binary + file:// mirror, -Fy/-Fs, -S, -Qc, -Qkk, -T, -D
-    let pacman_bin = env!("CARGO_BIN_EXE_pacman");
-    let fy = Command::new(pacman_bin)
+    // Sync via rustman binary + file:// mirror, -Fy/-Fs, -S, -Qc, -Qkk, -T, -D
+    let rustman_bin = env!("CARGO_BIN_EXE_rustman");
+    let fy = Command::new(rustman_bin)
         .args(["--root", root.to_str().unwrap(), "--config", conf_path.to_str().unwrap(), "--arch", "x86_64", "-Fy"])
         .output()
         .unwrap();
     assert!(fy.status.success(), "{}", String::from_utf8_lossy(&fy.stderr));
 
-    let fs_out = Command::new(pacman_bin)
+    let fs_out = Command::new(rustman_bin)
         .args(["--root", root.to_str().unwrap(), "--config", conf_path.to_str().unwrap(), "--arch", "x86_64", "-F", "hello"])
         .output()
         .unwrap();
     assert!(fs_out.status.success());
     assert!(String::from_utf8_lossy(&fs_out.stdout).contains("usr/bin/hello"));
 
-    let sy = Command::new(pacman_bin)
+    let sy = Command::new(rustman_bin)
         .args(["--root", root.to_str().unwrap(), "--config", conf_path.to_str().unwrap(), "--arch", "x86_64", "-Sy", "--noconfirm", "hello"])
         .output()
         .unwrap();
     assert!(sy.status.success(), "{}", String::from_utf8_lossy(&sy.stderr));
 
-    let qc = Command::new(pacman_bin)
+    let qc = Command::new(rustman_bin)
         .args(["--root", root.to_str().unwrap(), "--config", conf_path.to_str().unwrap(), "-Qc", "hello"])
         .output()
         .unwrap();
@@ -634,7 +634,7 @@ fn extended_pacman_features_e2e() {
 
     // Modify file so -Qkk detects size mismatch
     fs::write(root.join("usr/bin/hello"), b"modified-size").unwrap();
-    let qkk = Command::new(pacman_bin)
+    let qkk = Command::new(rustman_bin)
         .args(["--root", root.to_str().unwrap(), "--config", conf_path.to_str().unwrap(), "-Qkk", "hello"])
         .output()
         .unwrap();
@@ -642,33 +642,33 @@ fn extended_pacman_features_e2e() {
     assert!(String::from_utf8_lossy(&qkk.stderr).contains("Size mismatch"));
 
     // -T deptest
-    let dt_ok = Command::new(pacman_bin)
+    let dt_ok = Command::new(rustman_bin)
         .args(["--root", root.to_str().unwrap(), "--config", conf_path.to_str().unwrap(), "-T", "hello>=1.0"])
         .output()
         .unwrap();
     assert!(dt_ok.status.success());
-    let dt_miss = Command::new(pacman_bin)
+    let dt_miss = Command::new(rustman_bin)
         .args(["--root", root.to_str().unwrap(), "--config", conf_path.to_str().unwrap(), "-T", "nonexistent"])
         .output()
         .unwrap();
     assert_eq!(dt_miss.status.code(), Some(1));
 
     // -D --asdeps
-    let das = Command::new(pacman_bin)
+    let das = Command::new(rustman_bin)
         .args(["--root", root.to_str().unwrap(), "--config", conf_path.to_str().unwrap(), "-D", "--asdeps", "hello"])
         .output()
         .unwrap();
     assert!(das.status.success());
 
     // -Fx POSIX regex & exact path match in -F
-    let fx = Command::new(pacman_bin)
+    let fx = Command::new(rustman_bin)
         .args(["--root", root.to_str().unwrap(), "--config", conf_path.to_str().unwrap(), "-Fx", "^hel+o$"])
         .output()
         .unwrap();
     assert!(fx.status.success());
     assert!(String::from_utf8_lossy(&fx.stdout).contains("usr/bin/hello"));
 
-    let f_exact = Command::new(pacman_bin)
+    let f_exact = Command::new(rustman_bin)
         .args(["--root", root.to_str().unwrap(), "--config", conf_path.to_str().unwrap(), "-F", "usr/bin/hello"])
         .output()
         .unwrap();
@@ -676,19 +676,19 @@ fn extended_pacman_features_e2e() {
     assert!(String::from_utf8_lossy(&f_exact.stdout).contains("is owned by extra/hello 1.0-1"));
 
     // -Ss / -Qs exit 1 on no match, succeed on POSIX ERE
-    let ss_re = Command::new(pacman_bin)
+    let ss_re = Command::new(rustman_bin)
         .args(["--root", root.to_str().unwrap(), "--config", conf_path.to_str().unwrap(), "-Ss", "^hel+o$"])
         .output()
         .unwrap();
     assert!(ss_re.status.success());
-    let ss_none = Command::new(pacman_bin)
+    let ss_none = Command::new(rustman_bin)
         .args(["--root", root.to_str().unwrap(), "--config", conf_path.to_str().unwrap(), "-Ss", "definitely_not_matching_12345"])
         .output()
         .unwrap();
     assert!(!ss_none.status.success());
 
     // --print default (%l) and custom --print-format
-    let sp = Command::new(pacman_bin)
+    let sp = Command::new(rustman_bin)
         .args(["--root", root.to_str().unwrap(), "--config", conf_path.to_str().unwrap(), "-Sp", "--print-format", "%n:%v:%r", "hello"])
         .output()
         .unwrap();
@@ -696,7 +696,7 @@ fn extended_pacman_features_e2e() {
     assert_eq!(String::from_utf8_lossy(&sp.stdout).trim(), "hello:1.0-1:extra");
 
     // -Qu exits 1 when no upgrades available
-    let qu_none = Command::new(pacman_bin)
+    let qu_none = Command::new(rustman_bin)
         .args(["--root", root.to_str().unwrap(), "--config", conf_path.to_str().unwrap(), "-Qu"])
         .output()
         .unwrap();
@@ -716,7 +716,7 @@ fn extended_pacman_features_e2e() {
         ar.append_data(&mut h, ".PKGINFO", pkginfo.as_bytes()).unwrap();
         ar.finish().unwrap();
     }
-    let bad_u = Command::new(pacman_bin)
+    let bad_u = Command::new(rustman_bin)
         .args(["--root", root.to_str().unwrap(), "--config", conf_path.to_str().unwrap(), "--arch", "x86_64", "-U", "--noconfirm", bad_arch_pkg.to_str().unwrap()])
         .output()
         .unwrap();
@@ -729,7 +729,7 @@ fn extended_pacman_features_e2e() {
         .output()
         .unwrap();
     assert!(rr.status.success());
-    let sy2 = Command::new(pacman_bin)
+    let sy2 = Command::new(rustman_bin)
         .args(["--root", root.to_str().unwrap(), "--config", conf_path.to_str().unwrap(), "--arch", "x86_64", "-Syy", "-Sl", "extra"])
         .output()
         .unwrap();
@@ -748,8 +748,8 @@ fn oxide_sinit_no_systemd_e2e() {
     fs::create_dir_all(&repo_dir).unwrap();
     fs::create_dir_all(&root).unwrap();
 
-    // Check default config when no config file is specified (uses Oxide + Artix system/world/galaxy + sinit)
-    let pconf_default = Command::new(env!("CARGO_BIN_EXE_pacman-conf"))
+    // Check default config when no config file is specified (uses Oxide + core system/world/galaxy + sinit)
+    let pconf_default = Command::new(env!("CARGO_BIN_EXE_rustman-conf"))
         .args(["--rootdir", root.to_str().unwrap(), "--repo-list"])
         .output()
         .unwrap();
@@ -761,7 +761,7 @@ fn oxide_sinit_no_systemd_e2e() {
     assert!(repos_out.lines().any(|l| l == "galaxy"));
     assert!(repos_out.lines().any(|l| l == "extra"));
 
-    let pconf_init = Command::new(env!("CARGO_BIN_EXE_pacman-conf"))
+    let pconf_init = Command::new(env!("CARGO_BIN_EXE_rustman-conf"))
         .args(["--rootdir", root.to_str().unwrap(), "InitSystem"])
         .output()
         .unwrap();

@@ -1,12 +1,12 @@
 # rustman & Oxide Linux
 
-Full Rust rewrite of Arch Linux `pacman` and `libalpm`, plus the `oxide-install` guided installer, powering **Oxide Linux** (`sinit` Rust PID 1 instead of `systemd`) with `[oxide]` + Artix `[system]`/`[world]`/`[galaxy]` + Arch `[extra]` repositories.
+Native Rust package manager (`rustman` + `alpm-rs`), `oxide-install` guided installer, and `sinit` PID 1 powering **Oxide Linux** (zero systemd).
 
 ## Architecture
 
-- [`crates/alpm-rs`](crates/alpm-rs) — Pure Rust rewrite of `libalpm` (version comparison, dependency/conflict/replacement resolution, local DB v9 & sync `.db`/`.files`, `.MTREE` v2 parser, parallel downloader with `.part` resume & `XferCommand`, `SigLevel` PGP verification, `CheckSpace` diskspace check, ALPM `.hook` engine, 3-way `.pacnew`/`.pacsave`, `.INSTALL` scriptlets).
-- [`crates/pacman-cli`](crates/pacman-cli) — Pure Rust rewrite of `pacman`, `pacman-conf`, `vercmp`, `repo-add`/`repo-remove`, and `rustman-mkpkg`.
-- [`crates/oxide-install`](crates/oxide-install) — Official `archinstall` ported to Rust TUI for Oxide Linux (`sinit` + `rustman`).
+- [`crates/alpm-rs`](crates/alpm-rs) — Pure Rust package engine (`alpm-rs`: version comparison, dependency/conflict/replacement resolution, local DB v9 & sync `.db`/`.files`, `.MTREE` v2 parser, parallel downloader with `.part` resume & `XferCommand`, `SigLevel` PGP verification, `CheckSpace` diskspace check, ALPM `.hook` engine, 3-way `.pacnew`/`.pacsave`, `.INSTALL` scriptlets).
+- [`crates/pacman-cli`](crates/pacman-cli) — Native Rust CLI frontends for `rustman`, `rustman-conf`, `vercmp`, `repo-add`/`repo-remove`, and `rustman-mkpkg`.
+- [`crates/oxide-install`](crates/oxide-install) — Guided Rust TUI system installer for Oxide Linux (`sinit` + `rustman`).
 - [`packaging/`](packaging) — Oxide `sinit` / `rustman` / `oxide-base` `PKGBUILD`s and `publish-oxide.sh` script.
 - [`distro/`](distro) — Oxide Linux live ISO builder (`build-oxide.sh`) and logos/branding (`oxide-base`).
 - [`.github/workflows/oxide-pages.yml`](.github/workflows/oxide-pages.yml) — Deploys `repo/` to GitHub Pages (`https://sunset-launcher.github.io/rustman/$repo/os/$arch`).
@@ -15,8 +15,8 @@ Full Rust rewrite of Arch Linux `pacman` and `libalpm`, plus the `oxide-install`
 
 | Binary | Role |
 |---|---|
-| `rustman` / `pacman` | Main package manager (`-S`, `-Q`, `-R`, `-U`, `-D`, `-F`, `-T`) |
-| `pacman-conf` | Configuration inspector |
+| `rustman` | Main package manager (`-S`, `-Q`, `-R`, `-U`, `-D`, `-F`, `-T`) |
+| `rustman-conf` | Configuration inspector (`rustman.conf`) |
 | `vercmp` | Arch package version comparator (`-1`, `0`, `1`) |
 | `repo-add` / `rustman-repo-add` | Repository `.db` / `.files` builder |
 | `repo-remove` | Repository package remover |

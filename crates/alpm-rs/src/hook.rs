@@ -139,7 +139,7 @@ fn parse_hook(name: String, text: &str) -> Option<Hook> {
 fn load_hooks(root_dir: &Path, hook_dirs: &[PathBuf]) -> Vec<Hook> {
     let mut dirs: Vec<PathBuf> = vec![root_dir.join("usr/share/libalpm/hooks")];
     if hook_dirs.is_empty() {
-        dirs.push(root_dir.join("etc/pacman.d/hooks"));
+        dirs.push(root_dir.join("etc/rustman/hooks"));
     } else {
         dirs.extend(hook_dirs.iter().cloned());
     }

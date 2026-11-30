@@ -456,7 +456,7 @@ fn menu_disk(cfg: &mut OxideConfig) {
             "BTRFS Subvolumes",
             &[
                 "Create standard Oxide BTRFS subvolume layout?".into(),
-                "  @ (/)  @home (/home)  @log (/var/log)  @pkg (/var/cache/pacman/pkg)  @.snapshots".into(),
+                "  @ (/)  @home (/home)  @log (/var/log)  @pkg (/var/cache/rustman/pkg)  @.snapshots".into(),
             ],
         );
         cfg.disk.btrfs_compression = confirm_modal(

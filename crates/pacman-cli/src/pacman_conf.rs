@@ -21,9 +21,9 @@ pub fn run_pacman_conf(args: &[String]) -> i32 {
         let arg = &args[i];
         match arg.as_str() {
             "-h" | "--help" => {
-                println!("pacman-conf - query pacman's configuration file");
-                println!("usage:  pacman-conf [options] [<directive>...]");
-                println!("        pacman-conf (--repo-list|--help|--version)");
+                println!("rustman-conf - query rustman configuration file (rustman.conf)");
+                println!("usage:  rustman-conf [options] [<directive>...]");
+                println!("        rustman-conf (--repo-list|--help|--version)");
                 println!("options:");
                 println!("  -c, --config=<path>  set an alternate configuration file");
                 println!("  -R, --rootdir=<path> set an alternate installation root");
@@ -36,7 +36,7 @@ pub fn run_pacman_conf(args: &[String]) -> i32 {
                 return 0;
             }
             "-V" | "--version" => {
-                println!("pacman-conf (rustman) v{}", env!("CARGO_PKG_VERSION"));
+                println!("rustman-conf (rustman) v{}", env!("CARGO_PKG_VERSION"));
                 return 0;
             }
             "-l" | "--repo-list" => repo_list = true,

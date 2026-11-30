@@ -322,7 +322,7 @@ fn print_version() {
         env!("CARGO_PKG_VERSION"),
         alpm_rs::alpm_version()
     );
-    println!("/ _.-' .-.  .-.  .-.   Arch Linux pacman & libalpm rewritten in Rust");
+    println!("/ _.-' .-.  .-.  .-.   Oxide Linux native package manager written in Rust");
     println!("\\  '-. '-'  '-'  '-'");
     println!(" '--'");
     println!();

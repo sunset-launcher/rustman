@@ -24,8 +24,7 @@ install: release
 	install -d "$(DESTDIR)$(BINDIR)" "$(DESTDIR)$(CONFDIR)"
 	install -m 755 \
 		target/release/rustman \
-		target/release/pacman \
-		target/release/pacman-conf \
+		target/release/rustman-conf \
 		target/release/vercmp \
 		target/release/repo-add \
 		target/release/repo-remove \
@@ -38,13 +37,13 @@ install: release
 uninstall:
 	rm -f \
 		"$(DESTDIR)$(BINDIR)/rustman" \
-		"$(DESTDIR)$(BINDIR)/pacman" \
-		"$(DESTDIR)$(BINDIR)/pacman-conf" \
+		"$(DESTDIR)$(BINDIR)/rustman-conf" \
 		"$(DESTDIR)$(BINDIR)/vercmp" \
 		"$(DESTDIR)$(BINDIR)/repo-add" \
 		"$(DESTDIR)$(BINDIR)/repo-remove" \
 		"$(DESTDIR)$(BINDIR)/rustman-repo-add" \
-		"$(DESTDIR)$(BINDIR)/rustman-mkpkg"
+		"$(DESTDIR)$(BINDIR)/rustman-mkpkg" \
+		"$(DESTDIR)$(BINDIR)/oxide-install"
 
 clean:
 	$(CARGO) clean

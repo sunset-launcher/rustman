@@ -141,7 +141,7 @@ chmod 755 "$STAGE_SINIT/etc/sinit/init.d/fsck"
 
 # 2. Stage rustman release binaries + config
 RUSTMAN_VER="$(awk -F'"' '/^version =/{print $2; exit}' "$ROOT_DIR/Cargo.toml")"
-RUSTMAN_REL="7"
+RUSTMAN_REL="8"
 RUSTMAN_PKG="$REPO_DIR/rustman-${RUSTMAN_VER}-${RUSTMAN_REL}-${ARCH}.pkg.tar.zst"
 
 if [[ ! -x "$ROOT_DIR/target/release/rustman" ]]; then
@@ -149,7 +149,7 @@ if [[ ! -x "$ROOT_DIR/target/release/rustman" ]]; then
 fi
 
 install -d "$STAGE_RUSTMAN/usr/bin" "$STAGE_RUSTMAN/etc/rustman"
-for b in rustman pacman pacman-conf vercmp repo-add repo-remove rustman-repo-add rustman-mkpkg; do
+for b in rustman rustman-conf vercmp repo-add repo-remove rustman-repo-add rustman-mkpkg; do
   install -m 755 "$ROOT_DIR/target/release/$b" "$STAGE_RUSTMAN/usr/bin/$b"
   fix_elf_portable "$STAGE_RUSTMAN/usr/bin/$b"
 done
@@ -157,7 +157,7 @@ install -m 644 "$ROOT_DIR/etc/rustman/rustman.conf" "$ROOT_DIR/etc/rustman/mirro
 
 # 3. Stage oxide-base branding, logos, & installer
 BASE_VER="0.1.0"
-BASE_REL="6"
+BASE_REL="7"
 BASE_PKG="$REPO_DIR/oxide-base-${BASE_VER}-${BASE_REL}-${ARCH}.pkg.tar.zst"
 
 cp -a "$ROOT_DIR/distro/oxide-base/." "$STAGE_BASE/"
@@ -206,7 +206,7 @@ fi
   --name rustman \
   --base rustman \
   --version "${RUSTMAN_VER}-${RUSTMAN_REL}" \
-  --desc "Arch Linux (pacman/libalpm) compatible package manager written in Rust for Oxide Linux" \
+  --desc "Native Rust package manager (alpm-rs) for Oxide Linux" \
   --url "https://github.com/sunset-launcher/rustman" \
   --arch "$ARCH" \
   --license MIT \

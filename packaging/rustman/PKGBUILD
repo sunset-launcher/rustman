@@ -1,8 +1,8 @@
 # Maintainer: Oxide Linux
 pkgname=rustman
 pkgver=0.1.0
-pkgrel=7
-pkgdesc='Arch Linux (pacman/libalpm) compatible package manager written in Rust for Oxide Linux'
+pkgrel=8
+pkgdesc='Native Rust package manager (alpm-rs) for Oxide Linux'
 arch=('x86_64' 'aarch64')
 url='https://github.com/sunset-launcher/rustman'
 license=('MIT')

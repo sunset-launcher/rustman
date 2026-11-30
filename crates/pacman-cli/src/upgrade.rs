@@ -28,7 +28,7 @@ pub fn run(cfg: &PacmanConfig, opts: &CliOpts, col: &ColorStrings) -> Result<(),
         .cache_dirs
         .first()
         .cloned()
-        .unwrap_or_else(|| cfg.root_dir.join("var/cache/pacman/pkg"));
+        .unwrap_or_else(|| cfg.root_dir.join("var/cache/rustman/pkg"));
 
     let mut local_paths = Vec::new();
     for t in &opts.targets {
