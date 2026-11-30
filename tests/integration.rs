@@ -748,15 +748,17 @@ fn sunrise_sinit_no_systemd_e2e() {
     fs::create_dir_all(&repo_dir).unwrap();
     fs::create_dir_all(&root).unwrap();
 
-    // Check default config when no config file is specified (uses Arch core/extra + sinit)
+    // Check default config when no config file is specified (uses Sunrise + Artix system/world/galaxy + sinit)
     let pconf_default = Command::new(env!("CARGO_BIN_EXE_pacman-conf"))
         .args(["--rootdir", root.to_str().unwrap(), "--repo-list"])
         .output()
         .unwrap();
     assert!(pconf_default.status.success());
     let repos_out = String::from_utf8_lossy(&pconf_default.stdout);
-    assert!(repos_out.lines().any(|l| l == "core"));
-    assert!(repos_out.lines().any(|l| l == "extra"));
+    assert!(repos_out.lines().any(|l| l == "sunrise"));
+    assert!(repos_out.lines().any(|l| l == "system"));
+    assert!(repos_out.lines().any(|l| l == "world"));
+    assert!(repos_out.lines().any(|l| l == "galaxy"));
 
     let pconf_init = Command::new(env!("CARGO_BIN_EXE_pacman-conf"))
         .args(["--rootdir", root.to_str().unwrap(), "InitSystem"])

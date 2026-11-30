@@ -10,11 +10,12 @@ use alpm_rs::signing::{merge_siglevel, siglevel};
 use alpm_rs::util::glob_match;
 
 const DEFAULT_CONFIG_PATHS: &[&str] = &["/etc/rustman/rustman.conf", "/etc/pacman.conf"];
+const DEFAULT_SUNRISE_MIRROR: &str = "https://sunset-launcher.github.io/rustman/$repo/os/$arch";
 const DEFAULT_MIRRORS: &[&str] = &[
-    "https://geo.mirror.pkgbuild.com/$repo/os/$arch",
-    "https://mirrors.kernel.org/archlinux/$repo/os/$arch",
-    "https://mirror.rackspace.com/archlinux/$repo/os/$arch",
-    "https://fastly.mirror.pkgbuild.com/$repo/os/$arch",
+    "https://mirror1.artixlinux.org/repos/$repo/os/$arch",
+    "https://mirrors.dotsrc.org/artix-linux/repos/$repo/os/$arch",
+    "https://artix.unixpeople.org/repos/$repo/os/$arch",
+    "https://mirror.clarkson.edu/artix-linux/repos/$repo/os/$arch",
 ];
 
 #[derive(Clone, Debug, Default)]
@@ -97,6 +98,9 @@ impl Default for PacmanConfig {
                 "init".into(),
                 "systemd".into(),
                 "systemd-sysvcompat".into(),
+                "init-logind".into(),
+                "svc-manager".into(),
+                "init-rc".into(),
             ],
             hold_pkg: vec![
                 "rustman".into(),
@@ -356,7 +360,7 @@ impl PacmanConfig {
                 0,
             )?;
         } else {
-            // Built-in defaults when no config file exists: Arch Linux repos + Sunrise sinit
+            // Built-in defaults when no config file exists: Sunrise + Artix Linux repos + sinit
             let def = PacmanConfig::default();
             cfg.init_system = def.init_system;
             cfg.assume_installed = def.assume_installed;
@@ -364,7 +368,17 @@ impl PacmanConfig {
             cfg.ignore_pkg = def.ignore_pkg;
             cfg.checkspace = def.checkspace;
             cfg.parallel_downloads = def.parallel_downloads;
-            for r in ["core", "extra"] {
+            cfg.repos.push(RepoSection {
+                name: "sunrise".to_string(),
+                raw_servers: vec![DEFAULT_SUNRISE_MIRROR.to_string()],
+                raw_cache_servers: Vec::new(),
+                servers: Vec::new(),
+                cache_servers: Vec::new(),
+                siglevel: siglevel::USE_DEFAULT,
+                siglevel_mask: 0,
+                usage: db_usage::ALL,
+            });
+            for r in ["system", "world", "galaxy"] {
                 cfg.repos.push(RepoSection {
                     name: r.to_string(),
                     raw_servers: DEFAULT_MIRRORS.iter().map(|s| (*s).to_string()).collect(),
@@ -756,10 +770,13 @@ mod tests {
         assert!(cfg.hold_pkg.contains(&"sinit".to_string()));
         assert!(cfg.ignore_pkg.contains(&"systemd".to_string()));
         assert!(cfg.assume_installed.contains(&"systemd".to_string()));
-        assert_eq!(cfg.repos.len(), 2);
-        assert_eq!(cfg.repos[0].name, "core");
-        assert_eq!(cfg.repos[1].name, "extra");
-        assert!(cfg.repos[0].servers[0].contains("core/os/"));
+        assert!(cfg.assume_installed.contains(&"init-logind".to_string()));
+        assert_eq!(cfg.repos.len(), 4);
+        assert_eq!(cfg.repos[0].name, "sunrise");
+        assert_eq!(cfg.repos[1].name, "system");
+        assert_eq!(cfg.repos[2].name, "world");
+        assert_eq!(cfg.repos[3].name, "galaxy");
+        assert!(cfg.repos[1].servers[0].contains("system/os/"));
 
         let _ = fs::remove_dir_all(&dir);
     }

@@ -10,10 +10,11 @@ STAGE_RUSTMAN="$(mktemp -d)"
 trap 'rm -rf "$STAGE_SINIT" "$STAGE_RUSTMAN"' EXIT
 
 mkdir -p "$REPO_DIR"
+rm -f "$REPO_DIR"/*.pkg.tar.zst "$REPO_DIR"/sunrise.db* "$REPO_DIR"/sunrise.files*
 
 # 1. Stage sinit from sinit-sunrise-init-system
 SINIT_VER="$(awk -F'"' '/^version =/{print $2; exit}' "$SINIT_SRC/Cargo.toml")"
-SINIT_REL="1"
+SINIT_REL="2"
 SINIT_PKG="$REPO_DIR/sinit-${SINIT_VER}-${SINIT_REL}-${ARCH}.pkg.tar.zst"
 
 if [[ ! -x "$SINIT_SRC/target/release/sinit" ]]; then
@@ -39,7 +40,7 @@ cp -a "$SINIT_SRC/etc/sinit/." "$STAGE_SINIT/etc/sinit/"
 
 # 2. Stage rustman release binaries + config
 RUSTMAN_VER="$(awk -F'"' '/^version =/{print $2; exit}' "$ROOT_DIR/Cargo.toml")"
-RUSTMAN_REL="1"
+RUSTMAN_REL="2"
 RUSTMAN_PKG="$REPO_DIR/rustman-${RUSTMAN_VER}-${RUSTMAN_REL}-${ARCH}.pkg.tar.zst"
 
 if [[ ! -x "$ROOT_DIR/target/release/rustman" ]]; then
@@ -73,6 +74,8 @@ fi
   --group base \
   --provides init \
   --provides sunrise-init \
+  --provides svc-manager \
+  --provides init-rc \
   --provides systemd \
   --provides systemd-sysvcompat \
   --conflict systemd \
