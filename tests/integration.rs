@@ -740,7 +740,7 @@ fn extended_pacman_features_e2e() {
 }
 
 #[test]
-fn sunrise_sinit_no_systemd_e2e() {
+fn oxide_sinit_no_systemd_e2e() {
     let tmp = std::env::temp_dir().join(format!("rustman-sinit-e2e-{}", std::process::id()));
     let _ = fs::remove_dir_all(&tmp);
     let repo_dir = tmp.join("mirror/core/os/x86_64");
@@ -748,14 +748,14 @@ fn sunrise_sinit_no_systemd_e2e() {
     fs::create_dir_all(&repo_dir).unwrap();
     fs::create_dir_all(&root).unwrap();
 
-    // Check default config when no config file is specified (uses Sunrise + Artix system/world/galaxy + sinit)
+    // Check default config when no config file is specified (uses Oxide + Artix system/world/galaxy + sinit)
     let pconf_default = Command::new(env!("CARGO_BIN_EXE_pacman-conf"))
         .args(["--rootdir", root.to_str().unwrap(), "--repo-list"])
         .output()
         .unwrap();
     assert!(pconf_default.status.success());
     let repos_out = String::from_utf8_lossy(&pconf_default.stdout);
-    assert!(repos_out.lines().any(|l| l == "sunrise"));
+    assert!(repos_out.lines().any(|l| l == "oxide"));
     assert!(repos_out.lines().any(|l| l == "system"));
     assert!(repos_out.lines().any(|l| l == "world"));
     assert!(repos_out.lines().any(|l| l == "galaxy"));
@@ -821,16 +821,16 @@ fn sunrise_sinit_no_systemd_e2e() {
     )
     .unwrap();
 
-    // Sync and install `svc`: succeeds via sunrise sinit WITHOUT installing `systemd`
+    // Sync and install `svc`: succeeds via oxide sinit WITHOUT installing `systemd`
     let inst_svc = run_rustman(&root, &conf_path, &["-Sy", "--noconfirm", "svc"]);
     assert!(inst_svc.status.success(), "{}", String::from_utf8_lossy(&inst_svc.stderr));
     assert!(root.join("usr/bin/svc").is_file());
     assert!(!root.join("usr/bin/systemctl").exists());
 
-    // Explicitly trying to install `systemd` is rejected because Sunrise uses sinit
+    // Explicitly trying to install `systemd` is rejected because Oxide uses sinit
     let inst_systemd = run_rustman(&root, &conf_path, &["-S", "--noconfirm", "systemd"]);
     assert!(!inst_systemd.status.success());
-    assert!(String::from_utf8_lossy(&inst_systemd.stderr).contains("sunrise init (sinit)"));
+    assert!(String::from_utf8_lossy(&inst_systemd.stderr).contains("oxide init (sinit)"));
 
     let _ = fs::remove_dir_all(&tmp);
 }

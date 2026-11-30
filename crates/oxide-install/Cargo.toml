@@ -1,0 +1,10 @@
+[package]
+name = "oxide-install"
+version = "0.1.0"
+edition = "2021"
+description = "Archinstall ported to Rust for Oxide Linux (sinit + rustman)"
+license = "MIT"
+rust-version = "1.76"
+
+[dependencies]
+libc = "0.2"

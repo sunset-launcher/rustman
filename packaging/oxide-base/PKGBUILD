@@ -1,0 +1,20 @@
+# Maintainer: Oxide Linux
+pkgname=oxide-base
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Oxide Linux base branding, ASCII/SVG/PNG/ICO logos, and Rust archinstall port'
+arch=('x86_64' 'aarch64')
+url='https://sunset-launcher.github.io/rustman/'
+license=('MIT')
+depends=('base' 'rustman' 'sinit')
+install=oxide-base.install
+
+package() {
+  install -d \
+    "$pkgdir/usr/share/oxide-base" \
+    "$pkgdir/usr/bin" \
+    "$pkgdir/etc/sinit/sv/getty-ttyS0" \
+    "$pkgdir/etc/sinit/service"
+  cp -a "$srcdir/oxide-base/." "$pkgdir/"
+  ln -sfn ../sv/getty-ttyS0 "$pkgdir/etc/sinit/service/getty-ttyS0"
+}

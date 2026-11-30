@@ -3,7 +3,7 @@ members = [
     ".",
     "crates/alpm-rs",
     "crates/pacman-cli",
-    "crates/sunrise-install",
+    "crates/oxide-install",
 ]
 resolver = "2"
 
@@ -18,7 +18,7 @@ rust-version = "1.76"
 [dependencies]
 alpm-rs = { path = "crates/alpm-rs" }
 pacman-cli = { path = "crates/pacman-cli" }
-sunrise-install = { path = "crates/sunrise-install" }
+oxide-install = { path = "crates/oxide-install" }
 
 [dev-dependencies]
 tar = "0.4"

@@ -2,7 +2,7 @@ post_install() {
   if [ -d /usr/bin ]; then
     ln -sf sinit /usr/bin/init
   fi
-  echo ":: sunrise init (sinit) installed."
+  echo ":: oxide init (sinit) installed."
   echo ":: Boot with kernel parameter: init=/usr/bin/init (or /usr/bin/sinit)"
 }
 
@@ -10,5 +10,5 @@ post_upgrade() {
   if [ -d /usr/bin ]; then
     ln -sf sinit /usr/bin/init
   fi
-  echo ":: sunrise init (sinit) upgraded to $1."
+  echo ":: oxide init (sinit) upgraded to $1."
 }

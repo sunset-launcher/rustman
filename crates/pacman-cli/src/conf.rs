@@ -10,7 +10,7 @@ use alpm_rs::signing::{merge_siglevel, siglevel};
 use alpm_rs::util::glob_match;
 
 const DEFAULT_CONFIG_PATHS: &[&str] = &["/etc/rustman/rustman.conf", "/etc/pacman.conf"];
-const DEFAULT_SUNRISE_MIRROR: &str = "https://sunset-launcher.github.io/rustman/$repo/os/$arch";
+const DEFAULT_OXIDE_MIRROR: &str = "https://sunset-launcher.github.io/rustman/$repo/os/$arch";
 const DEFAULT_MIRRORS: &[&str] = &[
     "https://mirror1.artixlinux.org/repos/$repo/os/$arch",
     "https://mirrors.dotsrc.org/artix-linux/repos/$repo/os/$arch",
@@ -113,7 +113,7 @@ impl Default for PacmanConfig {
             hold_pkg: vec![
                 "rustman".into(),
                 "sinit".into(),
-                "sunrise-init".into(),
+                "oxide-init".into(),
                 "glibc".into(),
             ],
             ignore_pkg: vec![
@@ -369,7 +369,7 @@ impl PacmanConfig {
                 0,
             )?;
         } else {
-            // Built-in defaults when no config file exists: Sunrise + Artix Linux repos + sinit
+            // Built-in defaults when no config file exists: Oxide + Artix Linux repos + sinit
             let def = PacmanConfig::default();
             cfg.init_system = def.init_system;
             cfg.assume_installed = def.assume_installed;
@@ -378,8 +378,8 @@ impl PacmanConfig {
             cfg.checkspace = def.checkspace;
             cfg.parallel_downloads = def.parallel_downloads;
             cfg.repos.push(RepoSection {
-                name: "sunrise".to_string(),
-                raw_servers: vec![DEFAULT_SUNRISE_MIRROR.to_string()],
+                name: "oxide".to_string(),
+                raw_servers: vec![DEFAULT_OXIDE_MIRROR.to_string()],
                 raw_cache_servers: Vec::new(),
                 servers: Vec::new(),
                 cache_servers: Vec::new(),
@@ -778,7 +778,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn default_arch_repos_and_sunrise_sinit() {
+    fn default_arch_repos_and_oxide_sinit() {
         let dir = std::env::temp_dir().join(format!("rustman-sinit-cfg-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
@@ -794,7 +794,7 @@ mod tests {
         assert!(cfg.assume_installed.contains(&"systemd".to_string()));
         assert!(cfg.assume_installed.contains(&"init-logind".to_string()));
         assert_eq!(cfg.repos.len(), 5);
-        assert_eq!(cfg.repos[0].name, "sunrise");
+        assert_eq!(cfg.repos[0].name, "oxide");
         assert_eq!(cfg.repos[1].name, "system");
         assert_eq!(cfg.repos[2].name, "world");
         assert_eq!(cfg.repos[3].name, "galaxy");

@@ -64,7 +64,7 @@ fn escape_mtree(s: &str) -> String {
 pub fn run_mkpkg(args: &[String]) -> i32 {
     let mut o = MkpkgOpts {
         arch: std::env::consts::ARCH.to_string(),
-        packager: "Sunrise Builder <builder@sunrise.local>".to_string(),
+        packager: "Oxide Builder <builder@oxide.local>".to_string(),
         ..Default::default()
     };
 

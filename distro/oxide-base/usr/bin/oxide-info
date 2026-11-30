@@ -1,0 +1,38 @@
+#!/bin/sh
+AMB='\033[1;38;5;214m'
+RST_C='\033[1;38;5;208m'
+COP='\033[1;38;5;202m'
+DEEP='\033[1;38;5;166m'
+YEL='\033[1;38;5;220m'
+RST='\033[0m'
+
+OS_NAME="Oxide Linux 0.1.0 (Ferric)"
+if [ -r /etc/os-release ]; then
+  . /etc/os-release
+  OS_NAME="${PRETTY_NAME:-$OS_NAME}"
+fi
+KERNEL="$(uname -srm)"
+HOST="$(cat /etc/hostname 2>/dev/null || uname -n)"
+USER_NAME="${USER:-$(id -un 2>/dev/null || echo root)}"
+PID1="$(cat /proc/1/comm 2>/dev/null || echo unknown) ($(readlink -f /proc/1/exe 2>/dev/null || echo sinit))"
+PKGS="$(rustman -Qq 2>/dev/null | wc -l || echo 0)"
+REPOS="$(pacman-conf --repo-list 2>/dev/null | tr '\n' ' ')"
+UPTIME="$(awk '{m=int($1/60); h=int(m/60); printf "%dh %dm", h, m%60}' /proc/uptime 2>/dev/null || echo "0m")"
+MEM="$(awk '/MemTotal/{t=$2} /MemAvailable/{a=$2} END{if(t>0) printf "%dMiB / %dMiB", (t-a)/1024, t/1024}' /proc/meminfo 2>/dev/null || echo "?")"
+
+printf "  ${RST_C}      .dOX0O0XOd.      ${RST}  ${AMB}%s${RST}@${RST_C}%s${RST}\n" "$USER_NAME" "$HOST"
+printf "  ${RST_C}    .OXO' ${YEL} _ ${RST_C} 'OXO.    ${RST}  --------------------------\n"
+printf "  ${COP}   ;OX;   ${YEL}/ \\\\${COP}   ;XO;   ${RST}  ${AMB}OS      :${RST} %s\n" "$OS_NAME"
+printf "  ${COP}   ;OX;   ${YEL}\\_/${COP}   ;XO;   ${RST}  ${AMB}Kernel  :${RST} %s\n" "$KERNEL"
+printf "  ${DEEP}    'OXO.     .OXO'    ${RST}  ${AMB}PID 1   :${RST} %s\n" "$PID1"
+printf "  ${DEEP}      'dOX0O0XOd'      ${RST}  ${AMB}Pkg Mgr :${RST} rustman (Rust alpm-rs)\n"
+printf "  ${AMB}      OXIDE LINUX      ${RST}  ${AMB}Packages:${RST} %s\n" "$PKGS"
+printf "  ${RST_C}     ~~~~~~~~~~~~~     ${RST}  ${AMB}Repos   :${RST} %s\n" "$REPOS"
+printf "  ${COP}       ~~~~~~~~~       ${RST}  ${AMB}Uptime  :${RST} %s\n" "$UPTIME"
+printf "  ${DEEP}         ~~~~~         ${RST}  ${AMB}Memory  :${RST} %s\n" "$MEM"
+printf "\n"
+printf "=== OpenRC-style services (sunrc status) ===\n"
+sunrc status 2>/dev/null || true
+printf "\n"
+printf "=== Supervised services (sunsv status) ===\n"
+sunsv status 2>/dev/null || true

@@ -1,0 +1,19 @@
+apply_branding() {
+  for f in os-release lsb-release issue hostname hosts motd; do
+    if [ -f "/usr/share/oxide-base/$f" ]; then
+      install -m 644 "/usr/share/oxide-base/$f" "/etc/$f"
+    fi
+  done
+  if [ -d /etc/sinit/conf.d ]; then
+    printf 'hostname="oxide"\n' > /etc/sinit/conf.d/hostname
+  fi
+}
+
+post_install() {
+  apply_branding
+  echo ":: Oxide Linux 0.1.0 (Ferric) branding, logos, and defaults applied."
+}
+
+post_upgrade() {
+  apply_branding
+}

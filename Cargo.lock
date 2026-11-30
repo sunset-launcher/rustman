@@ -384,6 +384,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
+name = "oxide-install"
+version = "0.1.0"
+dependencies = [
+ "libc",
+]
+
+[[package]]
 name = "pacman-cli"
 version = "0.1.0"
 dependencies = [
@@ -507,8 +514,8 @@ version = "0.1.0"
 dependencies = [
  "alpm-rs",
  "flate2",
+ "oxide-install",
  "pacman-cli",
- "sunrise-install",
  "tar",
  "zstd",
 ]
@@ -582,13 +589,6 @@ name = "subtle"
 version = "2.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
-
-[[package]]
-name = "sunrise-install"
-version = "0.1.0"
-dependencies = [
- "libc",
-]
 
 [[package]]
 name = "syn"

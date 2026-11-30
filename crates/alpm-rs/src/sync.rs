@@ -108,7 +108,7 @@ fn check_sinit_conflict(pkg: &Package, opts: &ResolveOptions) -> Result<()> {
         return Err(AlpmError::with_detail(
             Errno::ConflictingDeps,
             format!(
-                "{} conflicts with sunrise init (sinit)",
+                "{} conflicts with oxide init (sinit)",
                 pkg.name
             ),
         ));

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1A1B23"/>
+      <stop offset="100%" stop-color="#0D0E14"/>
+    </linearGradient>
+    <linearGradient id="rustGrad" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FB923C"/>
+      <stop offset="48%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#9A3412"/>
+    </linearGradient>
+    <linearGradient id="amberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="50%" stop-color="#F97316"/>
+      <stop offset="100%" stop-color="#C2410C"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded dark carbon/iron squircle backdrop -->
+  <rect x="24" y="24" width="464" height="464" rx="108" fill="url(#bgGrad)" stroke="#2E303D" stroke-width="8"/>
+
+  <!-- Subtle outer steel hexagon frame -->
+  <polygon points="256,64 422,160 422,352 256,448 90,352 90,160"
+           fill="none" stroke="#2D3142" stroke-width="10" stroke-linejoin="round"/>
+
+  <!-- Rust-orange gear teeth / oxide crest (8 radial lugs around ring) -->
+  <g fill="url(#rustGrad)">
+    <rect x="236" y="72" width="40" height="44" rx="8"/>
+    <rect x="236" y="396" width="40" height="44" rx="8"/>
+    <rect x="72" y="236" width="44" height="40" rx="8"/>
+    <rect x="396" y="236" width="44" height="40" rx="8"/>
+    <rect x="236" y="72" width="40" height="44" rx="8" transform="rotate(45 256 256)"/>
+    <rect x="236" y="72" width="40" height="44" rx="8" transform="rotate(135 256 256)"/>
+    <rect x="236" y="72" width="40" height="44" rx="8" transform="rotate(225 256 256)"/>
+    <rect x="236" y="72" width="40" height="44" rx="8" transform="rotate(315 256 256)"/>
+  </g>
+
+  <!-- Main Oxide 'O' forged ring with diagonal slash notch -->
+  <circle cx="256" cy="256" r="130" fill="none" stroke="url(#rustGrad)" stroke-width="46"/>
+  <circle cx="256" cy="256" r="130" fill="none" stroke="#FDBA74" stroke-width="4" opacity="0.35"/>
+
+  <!-- Diagonal oxidation / Arch-crystal slash cut across bottom-right arc -->
+  <path d="M 326 306 L 392 372" stroke="#111219" stroke-width="26" stroke-linecap="round"/>
+
+  <!-- Inner glowing ferric-amber hexagonal spark core -->
+  <polygon points="256,190 313,223 313,289 256,322 199,289 199,223"
+           fill="url(#amberGrad)"/>
+  <polygon points="256,216 291,236 291,276 256,296 221,276 221,236"
+           fill="#12131A"/>
+  <circle cx="256" cy="256" r="16" fill="#FB923C"/>
+</svg>

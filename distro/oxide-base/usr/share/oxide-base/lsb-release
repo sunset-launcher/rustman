@@ -1,0 +1,4 @@
+DISTRIB_ID="Oxide"
+DISTRIB_RELEASE="0.1.0"
+DISTRIB_CODENAME="ferric"
+DISTRIB_DESCRIPTION="Oxide Linux 0.1.0 (Rust sinit + rustman)"
