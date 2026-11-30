@@ -157,7 +157,7 @@ install -m 644 "$ROOT_DIR/etc/rustman/rustman.conf" "$ROOT_DIR/etc/rustman/mirro
 
 # 3. Stage oxide-base branding, logos, & installer
 BASE_VER="0.1.0"
-BASE_REL="4"
+BASE_REL="5"
 BASE_PKG="$REPO_DIR/oxide-base-${BASE_VER}-${BASE_REL}-${ARCH}.pkg.tar.zst"
 
 cp -a "$ROOT_DIR/distro/oxide-base/." "$STAGE_BASE/"
