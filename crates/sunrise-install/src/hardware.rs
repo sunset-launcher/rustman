@@ -192,12 +192,18 @@ pub fn list_disks() -> Vec<DiskInfo> {
             } else {
                 format!("/dev/{raw_name}")
             };
-            if path.starts_with("/dev/zram") {
+            let size = extract_kv(line, "SIZE").unwrap_or_default();
+            if path.starts_with("/dev/zram")
+                || path.starts_with("/dev/fd")
+                || path.starts_with("/dev/sr")
+                || path.starts_with("/dev/loop")
+                || size == "0B"
+            {
                 return None;
             }
             Some(DiskInfo {
                 path,
-                size: extract_kv(line, "SIZE").unwrap_or_default(),
+                size,
                 model: extract_kv(line, "MODEL").unwrap_or_default(),
                 transport: extract_kv(line, "TRAN").unwrap_or_default(),
             })

@@ -130,7 +130,7 @@ fn read_escape_seq(stdin: &mut io::Stdin) -> Key {
         events: libc::POLLIN,
         revents: 0,
     };
-    let ready = unsafe { libc::poll(&mut pfd, 1, 35) };
+    let ready = unsafe { libc::poll(&mut pfd, 1, 150) };
     if ready <= 0 {
         return Key::Esc;
     }
