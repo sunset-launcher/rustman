@@ -1,0 +1,53 @@
+#!/bin/busybox sh
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+
+/bin/busybox mkdir -p /proc /sys /dev /run /newroot
+/bin/mount -t proc proc /proc
+/bin/mount -t sysfs sysfs /sys
+/bin/mount -t devtmpfs devtmpfs /dev
+/bin/mount -t tmpfs -o mode=0755 tmpfs /run
+/bin/busybox mkdir -p /run/live/iso /run/live/ro /run/live/rw
+
+echo ":: Sunrise Linux initramfs (live boot)..."
+
+MODS="loop squashfs overlay isofs cdrom sr_mod sd_mod ata_piix ata_generic ahci libahci virtio_pci virtio_blk virtio_scsi nvme usb_storage uas xhci_hcd ehci_hcd vfat ext4 nls_cp437 nls_iso8859_1 nls_utf8"
+for m in $MODS; do
+  /bin/modprobe -q "$m" 2>/dev/null || true
+done
+
+FOUND=""
+i=0
+while [ "$i" -lt 40 ] && [ -z "$FOUND" ]; do
+  for dev in /dev/sr[0-9]* /dev/vd[a-z]* /dev/sd[a-z]* /dev/nvme[0-9]*; do
+    [ -b "$dev" ] || continue
+    if /bin/mount -o ro "$dev" /run/live/iso 2>/dev/null; then
+      if [ -f /run/live/iso/boot/sunrise/sunrise.sfs ]; then
+        FOUND="$dev"
+        break
+      fi
+      /bin/umount /run/live/iso 2>/dev/null || true
+    fi
+  done
+  [ -n "$FOUND" ] && break
+  i=$((i + 1))
+  /bin/busybox sleep 0.25
+done
+
+if [ -z "$FOUND" ]; then
+  echo "ERROR: Could not find /boot/sunrise/sunrise.sfs on any block device!"
+  exec /bin/busybox sh
+fi
+
+echo ":: Found Sunrise live media on $FOUND"
+/bin/mount -t squashfs -o loop,ro /run/live/iso/boot/sunrise/sunrise.sfs /run/live/ro || exec /bin/busybox sh
+/bin/busybox mkdir -p /run/live/rw/upper /run/live/rw/work
+/bin/mount -t overlay overlay -o lowerdir=/run/live/ro,upperdir=/run/live/rw/upper,workdir=/run/live/rw/work /newroot || exec /bin/busybox sh
+
+/bin/busybox mkdir -p /newroot/proc /newroot/sys /newroot/dev /newroot/run
+/bin/mount --move /run /newroot/run
+/bin/mount --move /proc /newroot/proc
+/bin/mount --move /sys /newroot/sys
+/bin/mount --move /dev /newroot/dev
+
+echo ":: Handing off to Sunrise init (/usr/bin/init -> sinit)..."
+exec /bin/switch_root /newroot /usr/bin/init

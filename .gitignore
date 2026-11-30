@@ -1,4 +1,6 @@
 /target
 /upstream
+/distro/out
+/distro/work
 *.swp
 *~

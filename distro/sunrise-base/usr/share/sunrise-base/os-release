@@ -1,0 +1,10 @@
+NAME="Sunrise Linux"
+PRETTY_NAME="Sunrise Linux 0.1.0 (sinit)"
+ID=sunrise
+ID_LIKE="artix arch"
+VERSION_ID="0.1.0"
+VERSION="0.1.0"
+HOME_URL="https://sunset-launcher.github.io/rustman/"
+DOCUMENTATION_URL="https://github.com/sunset-launcher/rustman"
+BUG_REPORT_URL="https://github.com/sunset-launcher/rustman/issues"
+LOGO=sunrise-logo

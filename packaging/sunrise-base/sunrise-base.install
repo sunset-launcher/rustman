@@ -1,0 +1,19 @@
+apply_branding() {
+  for f in os-release lsb-release issue hostname hosts; do
+    if [ -f "/usr/share/sunrise-base/$f" ]; then
+      install -m 644 "/usr/share/sunrise-base/$f" "/etc/$f"
+    fi
+  done
+  if [ -d /etc/sinit/conf.d ]; then
+    printf 'hostname="sunrise"\n' > /etc/sinit/conf.d/hostname
+  fi
+}
+
+post_install() {
+  apply_branding
+  echo ":: Sunrise Linux 0.1.0 branding and defaults applied."
+}
+
+post_upgrade() {
+  apply_branding
+}

@@ -1,0 +1,4 @@
+DISTRIB_ID="Sunrise"
+DISTRIB_RELEASE="0.1.0"
+DISTRIB_CODENAME="Dawn"
+DISTRIB_DESCRIPTION="Sunrise Linux 0.1.0 (sinit + rustman)"

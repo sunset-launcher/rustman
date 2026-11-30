@@ -1,7 +1,7 @@
 # Maintainer: Sunrise Linux
 pkgname=sinit
 pkgver=0.1.0
-pkgrel=2
+pkgrel=5
 pkgdesc='sunrise init: runit-style PID 1 + supervisor and OpenRC-style dependency manager'
 arch=('x86_64' 'aarch64')
 url='https://sunrise.local/sinit'
@@ -25,5 +25,4 @@ package() {
   cd "${SINIT_SRC:-/home/svarka/sinit-sunrise-init-system}"
   make DESTDIR="$pkgdir" PREFIX=/usr SBINDIR=/usr/bin BINDIR=/usr/bin \
     LIBDIR=/usr/lib/sinit CONFDIR=/etc/sinit install
-  ln -sfn sinit "$pkgdir/usr/bin/init"
 }

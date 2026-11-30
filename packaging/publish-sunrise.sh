@@ -7,14 +7,26 @@ ARCH="${ARCH:-$(uname -m)}"
 REPO_DIR="$ROOT_DIR/repo/sunrise/os/$ARCH"
 STAGE_SINIT="$(mktemp -d)"
 STAGE_RUSTMAN="$(mktemp -d)"
-trap 'rm -rf "$STAGE_SINIT" "$STAGE_RUSTMAN"' EXIT
+STAGE_BASE="$(mktemp -d)"
+trap 'rm -rf "$STAGE_SINIT" "$STAGE_RUSTMAN" "$STAGE_BASE"' EXIT
+
+fix_elf_portable() {
+  local bin="$1"
+  if command -v patchelf >/dev/null 2>&1; then
+    local interp
+    interp="$(patchelf --print-interpreter "$bin" 2>/dev/null || true)"
+    if [[ "$interp" == /nix/store/* ]]; then
+      patchelf --set-interpreter /lib64/ld-linux-x86-64.so.2 --remove-rpath "$bin"
+    fi
+  fi
+}
 
 mkdir -p "$REPO_DIR"
 rm -f "$REPO_DIR"/*.pkg.tar.zst "$REPO_DIR"/sunrise.db* "$REPO_DIR"/sunrise.files*
 
 # 1. Stage sinit from sinit-sunrise-init-system
 SINIT_VER="$(awk -F'"' '/^version =/{print $2; exit}' "$SINIT_SRC/Cargo.toml")"
-SINIT_REL="2"
+SINIT_REL="5"
 SINIT_PKG="$REPO_DIR/sinit-${SINIT_VER}-${SINIT_REL}-${ARCH}.pkg.tar.zst"
 
 if [[ ! -x "$SINIT_SRC/target/release/sinit" ]]; then
@@ -24,23 +36,62 @@ fi
 install -d \
   "$STAGE_SINIT/usr/bin" \
   "$STAGE_SINIT/usr/lib/sinit" \
-  "$STAGE_SINIT/etc/sinit"
+  "$STAGE_SINIT/etc/sinit" \
+  "$STAGE_SINIT/usr/share/libalpm/hooks"
 
 for b in sinit sunsvd sinit-halt sunsv sunrc sunlogd sunchpst; do
   install -m 755 "$SINIT_SRC/target/release/$b" "$STAGE_SINIT/usr/bin/$b"
+  fix_elf_portable "$STAGE_SINIT/usr/bin/$b"
 done
 
-ln -sfn sinit "$STAGE_SINIT/usr/bin/init"
 ln -sfn sinit-halt "$STAGE_SINIT/usr/bin/reboot"
 ln -sfn sinit-halt "$STAGE_SINIT/usr/bin/poweroff"
 ln -sfn sinit-halt "$STAGE_SINIT/usr/bin/halt"
 
+cat > "$STAGE_SINIT/usr/share/libalpm/hooks/60-sunrise-init.hook" <<'HOOK'
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = sinit
+Target = base
+
+[Action]
+Description = Activating Sunrise init (sinit)...
+When = PostTransaction
+Exec = /bin/sh -c 'ln -sf sinit /usr/bin/init'
+HOOK
+
 install -m 755 "$SINIT_SRC/sh/runscript.sh" "$STAGE_SINIT/usr/lib/sinit/runscript.sh"
 cp -a "$SINIT_SRC/etc/sinit/." "$STAGE_SINIT/etc/sinit/"
 
+# Handle overlayfs/tmpfs live root gracefully in localmount
+cat > "$STAGE_SINIT/etc/sinit/init.d/localmount" <<'EOF'
+#!/bin/sh
+# boot: remount / read-write (unless live overlayfs/tmpfs), mount fstab, enable swap
+
+description="Mount local filesystems"
+
+depend() {
+	after fsck
+}
+
+start() {
+	_root_fstype=$(awk '$2 == "/" { fstype = $3 } END { print fstype }' /proc/mounts 2>/dev/null)
+	case "$_root_fstype" in
+		overlay|tmpfs|squashfs) ;;
+		*) mount -o remount,rw / || return 1 ;;
+	esac
+	mount -a -t nonfs,nonfs4,nocifs,nosmbfs || return 1
+	command -v swapon >/dev/null 2>&1 && swapon -a 2>/dev/null || true
+	return 0
+}
+EOF
+chmod 755 "$STAGE_SINIT/etc/sinit/init.d/localmount"
+
 # 2. Stage rustman release binaries + config
 RUSTMAN_VER="$(awk -F'"' '/^version =/{print $2; exit}' "$ROOT_DIR/Cargo.toml")"
-RUSTMAN_REL="3"
+RUSTMAN_REL="4"
 RUSTMAN_PKG="$REPO_DIR/rustman-${RUSTMAN_VER}-${RUSTMAN_REL}-${ARCH}.pkg.tar.zst"
 
 if [[ ! -x "$ROOT_DIR/target/release/rustman" ]]; then
@@ -50,10 +101,21 @@ fi
 install -d "$STAGE_RUSTMAN/usr/bin" "$STAGE_RUSTMAN/etc/rustman"
 for b in rustman pacman pacman-conf vercmp repo-add repo-remove rustman-repo-add rustman-mkpkg; do
   install -m 755 "$ROOT_DIR/target/release/$b" "$STAGE_RUSTMAN/usr/bin/$b"
+  fix_elf_portable "$STAGE_RUSTMAN/usr/bin/$b"
 done
 install -m 644 "$ROOT_DIR/etc/rustman/rustman.conf" "$ROOT_DIR/etc/rustman/mirrorlist" "$ROOT_DIR/etc/rustman/mirrorlist-arch" "$STAGE_RUSTMAN/etc/rustman/"
 
-# 3. Build .pkg.tar.zst packages and update sunrise repo DB (--copy-db for GitHub Pages)
+# 3. Stage sunrise-base branding & helpers
+BASE_VER="0.1.0"
+BASE_REL="1"
+BASE_PKG="$REPO_DIR/sunrise-base-${BASE_VER}-${BASE_REL}-${ARCH}.pkg.tar.zst"
+
+cp -a "$ROOT_DIR/distro/sunrise-base/." "$STAGE_BASE/"
+chmod 755 "$STAGE_BASE/usr/bin/sunrise-info" "$STAGE_BASE/usr/bin/sunrise-install" "$STAGE_BASE/etc/sinit/sv/getty-ttyS0/run"
+install -d "$STAGE_BASE/etc/sinit/service"
+ln -sfn ../sv/getty-ttyS0 "$STAGE_BASE/etc/sinit/service/getty-ttyS0"
+
+# 4. Build .pkg.tar.zst packages and update sunrise repo DB (--copy-db for GitHub Pages)
 MKPKG_BIN="${MKPKG_BIN:-$ROOT_DIR/target/debug/rustman-mkpkg}"
 REPO_ADD_BIN="${REPO_ADD_BIN:-$ROOT_DIR/target/debug/repo-add}"
 
@@ -104,7 +166,23 @@ fi
   --backup etc/rustman/mirrorlist \
   --backup etc/rustman/mirrorlist-arch
 
-"$REPO_ADD_BIN" --copy-db "$REPO_DIR/sunrise.db.tar.zst" "$SINIT_PKG" "$RUSTMAN_PKG"
+"$MKPKG_BIN" \
+  --dir "$STAGE_BASE" \
+  --out "$BASE_PKG" \
+  --name sunrise-base \
+  --base sunrise-base \
+  --version "${BASE_VER}-${BASE_REL}" \
+  --desc "Sunrise Linux base branding, system identity, and live/install helpers" \
+  --url "https://sunset-launcher.github.io/rustman/" \
+  --arch "$ARCH" \
+  --license MIT \
+  --group base \
+  --depend base \
+  --depend rustman \
+  --depend sinit \
+  --install "$ROOT_DIR/packaging/sunrise-base/sunrise-base.install"
+
+"$REPO_ADD_BIN" --copy-db "$REPO_DIR/sunrise.db.tar.zst" "$SINIT_PKG" "$RUSTMAN_PKG" "$BASE_PKG"
 
 touch "$ROOT_DIR/repo/.nojekyll"
 cat > "$ROOT_DIR/repo/index.html" <<EOF
@@ -122,6 +200,7 @@ Server = https://sunset-launcher.github.io/rustman/\$repo/os/\$arch</pre>
   <li><a href="sunrise/os/$ARCH/sunrise.files">sunrise/os/$ARCH/sunrise.files</a></li>
   <li><a href="sunrise/os/$ARCH/$(basename "$SINIT_PKG")">sunrise/os/$ARCH/$(basename "$SINIT_PKG")</a></li>
   <li><a href="sunrise/os/$ARCH/$(basename "$RUSTMAN_PKG")">sunrise/os/$ARCH/$(basename "$RUSTMAN_PKG")</a></li>
+  <li><a href="sunrise/os/$ARCH/$(basename "$BASE_PKG")">sunrise/os/$ARCH/$(basename "$BASE_PKG")</a></li>
 </ul>
 </body>
 </html>

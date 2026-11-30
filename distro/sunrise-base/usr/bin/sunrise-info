@@ -1,0 +1,18 @@
+#!/bin/sh
+echo "=== Sunrise Linux System Info ==="
+if [ -r /etc/os-release ]; then
+  . /etc/os-release
+  echo "OS       : $PRETTY_NAME"
+fi
+echo "Kernel   : $(uname -srm)"
+echo "Hostname : $(cat /etc/hostname 2>/dev/null || uname -n)"
+echo "PID 1    : $(cat /proc/1/comm 2>/dev/null || echo unknown) ($(readlink -f /proc/1/exe 2>/dev/null || true))"
+echo "Init     : $(pacman-conf InitSystem 2>/dev/null || echo sinit)"
+echo "Package  : $(rustman --version 2>/dev/null | head -n 2 | tr '\n' ' ')"
+echo "Repos    : $(pacman-conf --repo-list 2>/dev/null | tr '\n' ' ')"
+echo ""
+echo "=== OpenRC-style services (sunrc status) ==="
+sunrc status 2>/dev/null || true
+echo ""
+echo "=== Supervised services (sunsv status) ==="
+sunsv status 2>/dev/null || true

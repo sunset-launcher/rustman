@@ -1,0 +1,6 @@
+#!/bin/sh
+# runit-style service: serial console login prompt on ttyS0
+if [ ! -c /dev/ttyS0 ]; then
+  while :; do sleep 3600; done
+fi
+exec agetty --noclear -L 115200 ttyS0 vt100
