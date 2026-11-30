@@ -733,7 +733,6 @@ impl OxideConfig {
             "less".into(),
             "which".into(),
             "openssh".into(),
-            "fastfetch".into(),
             "rustman".into(),
             "sinit".into(),
             "oxide-base".into(),

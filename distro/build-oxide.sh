@@ -97,7 +97,6 @@ PKGS=(
   grub
   efibootmgr
   openssh
-  fastfetch
   rustman
   sinit
   oxide-base
