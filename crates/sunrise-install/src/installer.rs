@@ -352,7 +352,7 @@ fn configure_system(
         if u.sudo {
             chroot_cmds.push_str(
                 "mkdir -p /etc/sudoers.d\n\
-                 printf '%wheel ALL=(ALL:ALL) ALL\\n' > /etc/sudoers.d/10-wheel\n\
+                 printf '%%wheel ALL=(ALL:ALL) ALL\\n' > /etc/sudoers.d/10-wheel\n\
                  chmod 440 /etc/sudoers.d/10-wheel\n",
             );
         }

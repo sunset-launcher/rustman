@@ -115,7 +115,7 @@ fn match_char_class(pat: &[u8], ch: u8) -> Option<(bool, usize)> {
 
 /// `_alpm_fnmatch_patterns`: later `!pattern` rules invert earlier matches (exact pacman hook/NoExtract semantics).
 pub fn fnmatch_patterns(patterns: &[String], text: &str) -> bool {
-    let clean = text.trim_start_matches('/').trim_end_matches('/');
+    let clean = text.trim_start_matches('/');
     let mut matched = false;
     for raw in patterns {
         let (neg, pat) = match raw.strip_prefix('!') {
@@ -387,6 +387,17 @@ mod tests {
         let pats = vec!["usr/share/*".into(), "!usr/share/keep/*".into()];
         assert!(fnmatch_patterns(&pats, "usr/share/doc/a"));
         assert!(!fnmatch_patterns(&pats, "usr/share/keep/a"));
+
+        let depmod = vec!["usr/lib/modules/*/".into(), "!usr/lib/modules/*/?*".into()];
+        assert!(fnmatch_patterns(&depmod, "usr/lib/modules/6.18.65-1-lts/"));
+        assert!(!fnmatch_patterns(
+            &depmod,
+            "usr/lib/modules/6.18.65-1-lts/modules.order"
+        ));
+        assert!(!fnmatch_patterns(
+            &depmod,
+            "usr/lib/modules/6.18.65-1-lts/kernel/"
+        ));
 
         let b = base64_encode(b"alpm-rs");
         assert_eq!(base64_decode(&b).as_deref(), Some(&b"alpm-rs"[..]));

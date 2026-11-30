@@ -141,7 +141,7 @@ chmod 755 "$STAGE_SINIT/etc/sinit/init.d/fsck"
 
 # 2. Stage rustman release binaries + config
 RUSTMAN_VER="$(awk -F'"' '/^version =/{print $2; exit}' "$ROOT_DIR/Cargo.toml")"
-RUSTMAN_REL="5"
+RUSTMAN_REL="6"
 RUSTMAN_PKG="$REPO_DIR/rustman-${RUSTMAN_VER}-${RUSTMAN_REL}-${ARCH}.pkg.tar.zst"
 
 if [[ ! -x "$ROOT_DIR/target/release/rustman" ]]; then
@@ -157,7 +157,7 @@ install -m 644 "$ROOT_DIR/etc/rustman/rustman.conf" "$ROOT_DIR/etc/rustman/mirro
 
 # 3. Stage sunrise-base branding, logos, & installer
 BASE_VER="0.1.0"
-BASE_REL="5"
+BASE_REL="6"
 BASE_PKG="$REPO_DIR/sunrise-base-${BASE_VER}-${BASE_REL}-${ARCH}.pkg.tar.zst"
 
 cp -a "$ROOT_DIR/distro/sunrise-base/." "$STAGE_BASE/"
